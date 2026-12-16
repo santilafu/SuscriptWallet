@@ -253,21 +253,19 @@
     <string name="onb3_title">Nunca más un cobro por sorpresa</string>
     <string name="onb3_desc">Te avisamos antes de cada renovación y antes de que acabe una prueba gratis, para cancelar a tiempo.</string>
     <!-- Widget -->
-    <string name="widget_monthly_label">Gasto este mes</string>
-    <string name="widget_next">Próximo: %1$s · %2$s</string>
     <string name="widget_no_data">Abre la app para empezar</string>
     <string name="widget_description">Gasto del mes y próximos cobros de un vistazo</string>
     <string name="widget_no_charges_week">Sin cobros esta semana</string>
-    <plurals name="widget_more_this_week">
-        <item quantity="one">+%d cobro más esta semana</item>
-        <item quantity="other">+%d cobros más esta semana</item>
-    </plurals>
-    <string name="widget_upcoming_title">Próximos cobros</string>
-    <string name="widget_no_charges_upcoming">Sin cobros en las próximas 2 semanas</string>
     <plurals name="widget_more_upcoming">
         <item quantity="one">+%d cobro más</item>
         <item quantity="other">+%d cobros más</item>
     </plurals>
+    <string name="widget_left_this_month">Por pagar este mes</string>
+    <string name="widget_of_total">de %1$s</string>
+    <string name="widget_tab_week">7 días</string>
+    <string name="widget_tab_month">Este mes</string>
+    <string name="widget_new_subscription">Nueva suscripción</string>
+    <string name="widget_no_charges_month">Sin más cobros este mes</string>
     <string name="widget_refresh">Actualizar</string>
     <string name="onb_widget_title">Tus cobros, sin abrir la app</string>
     <string name="onb_widget_desc">Pon el widget en tu pantalla de inicio: verás el gasto del mes y los próximos cobros de un vistazo. Lo que se cobra hoy o mañana sale resaltado.</string>
@@ -279,7 +277,7 @@
     <string name="settings_widget_title">Widget de SuscriptWallet</string>
     <string name="settings_widget_desc_off">Gasto del mes y próximos cobros sin abrir la app</string>
     <string name="settings_widget_desc_on">Añadido. Estíralo para ver la lista de cobros</string>
-    <string name="widget_dialog_tip">Estíralo hacia arriba para ver la lista de próximos cobros. Toca un cobro para abrirlo y la flecha para actualizar.</string>
+    <string name="widget_dialog_tip">Cambia entre «7 días» y «Este mes» sin abrir la app, toca un cobro para ver su ficha o «+» para añadir una suscripción. Estíralo para ver más cobros.</string>
     <!-- Detección por Gmail -->
     <string name="gmail_detect_section">Detección automática</string>
     <string name="gmail_detect_desc">Detecta tus suscripciones leyendo tu Gmail, sin escribir nada a mano.</string>

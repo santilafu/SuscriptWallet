@@ -13,13 +13,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -54,50 +58,69 @@ private val cobrosEjemplo = listOf(
     CobroEjemplo("Spotify", 10.99, 3),
     CobroEjemplo("iCloud", 1.99, 6)
 )
+private const val TOTAL_MES_EJEMPLO = 112.40
+private const val POR_PAGAR_EJEMPLO = 73.97
 
 /**
- * Réplica en Compose del widget grande (ver widget/ResumenWidget) sobre un trozo de "fondo de
+ * Réplica en Compose del widget (ver widget/ResumenWidget) sobre un trozo de "fondo de
  * pantalla": se usa en el tutorial y en Ajustes para enseñar cómo queda antes de añadirlo.
- * Mismos colores que el widget con la paleta de la app (primaryContainer) y el ámbar de aviso
- * para lo que se cobra mañana.
+ * Mismos colores y piezas que el widget: superficie del tema, barra del mes, pestañas, tarjetas
+ * de cobro y la etiqueta ámbar de lo que se cobra mañana.
  */
 @Composable
 fun WidgetVistaPrevia(modifier: Modifier = Modifier) {
     val colores = MaterialTheme.colorScheme
-    val fondoPantalla = Brush.linearGradient(
-        listOf(colores.primary.copy(alpha = 0.35f), colores.tertiary.copy(alpha = 0.25f))
-    )
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(24.dp))
-            .background(fondoPantalla)
-            .padding(20.dp),
+            .background(Brush.linearGradient(listOf(colores.primary.copy(alpha = 0.45f), colores.tertiary.copy(alpha = 0.30f))))
+            .padding(18.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier.widthIn(max = 300.dp).fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            color = colores.primaryContainer,
-            shadowElevation = 6.dp
+            shape = RoundedCornerShape(24.dp),
+            color = colores.surface,
+            shadowElevation = 8.dp
         ) {
-            Column(Modifier.padding(14.dp)) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
                 CabeceraEjemplo()
-                Text(
-                    text = formatearImporte(cobrosEjemplo.sumOf { it.importe } + 48.0, "EUR"),
-                    color = colores.onPrimaryContainer,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Text(
+                        text = formatearImporte(POR_PAGAR_EJEMPLO, "EUR"),
+                        color = colores.onSurface,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.widget_of_total, formatearImporte(TOTAL_MES_EJEMPLO, "EUR")),
+                        color = colores.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(bottom = 3.dp)
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { ((TOTAL_MES_EJEMPLO - POR_PAGAR_EJEMPLO) / TOTAL_MES_EJEMPLO).toFloat() },
+                    modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                    color = colores.primary,
+                    trackColor = colores.surfaceVariant,
+                    strokeCap = StrokeCap.Round,
+                    gapSize = 0.dp,
+                    drawStopIndicator = {}
                 )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    PestanaEjemplo(stringResource(R.string.widget_tab_week), seleccionada = true)
+                    PestanaEjemplo(stringResource(R.string.widget_tab_month), seleccionada = false)
+                }
                 Spacer(Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.widget_upcoming_title),
-                    color = colores.onPrimaryContainer,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium
-                )
-                Spacer(Modifier.height(2.dp))
-                cobrosEjemplo.forEach { FilaEjemplo(it) }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    cobrosEjemplo.forEach { TarjetaEjemplo(it) }
+                }
             }
         }
     }
@@ -110,26 +133,55 @@ private fun CabeceraEjemplo() {
         Image(
             painter = painterResource(R.drawable.widget_logo),
             contentDescription = null,
-            modifier = Modifier.size(18.dp).clip(RoundedCornerShape(5.dp))
+            modifier = Modifier.size(20.dp).clip(RoundedCornerShape(5.dp))
         )
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.app_name),
+                color = colores.onSurface,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = stringResource(R.string.widget_left_this_month),
+                color = colores.onSurfaceVariant,
+                fontSize = 10.sp
+            )
+        }
+        BotonRedondoEjemplo(Icons.Filled.Add)
         Spacer(Modifier.width(6.dp))
-        Text(
-            text = stringResource(R.string.widget_monthly_label),
-            color = colores.onPrimaryContainer,
-            fontSize = 12.sp,
-            modifier = Modifier.weight(1f)
-        )
-        Icon(
-            Icons.Filled.Refresh,
-            contentDescription = null,
-            tint = colores.onPrimaryContainer,
-            modifier = Modifier.size(18.dp)
-        )
+        BotonRedondoEjemplo(Icons.Filled.Refresh)
     }
 }
 
 @Composable
-private fun FilaEjemplo(cobro: CobroEjemplo) {
+private fun BotonRedondoEjemplo(icono: androidx.compose.ui.graphics.vector.ImageVector) {
+    Box(
+        modifier = Modifier.size(30.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(16.dp))
+    }
+}
+
+@Composable
+private fun PestanaEjemplo(texto: String, seleccionada: Boolean) {
+    val colores = MaterialTheme.colorScheme
+    Text(
+        text = texto,
+        color = if (seleccionada) colores.onPrimary else colores.onSurfaceVariant,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (seleccionada) colores.primary else colores.surfaceVariant)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+    )
+}
+
+@Composable
+private fun TarjetaEjemplo(cobro: CobroEjemplo) {
     val colores = MaterialTheme.colorScheme
     val context = LocalContext.current
     val urgente = cobro.dias <= 1
@@ -139,29 +191,55 @@ private fun FilaEjemplo(cobro: CobroEjemplo) {
         else -> context.resources.getQuantityString(R.plurals.in_n_days, cobro.dias, cobro.dias)
     }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colores.surfaceVariant)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = cobro.nombre,
-            color = colores.onPrimaryContainer,
-            fontSize = 12.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f)
-        )
+        Box(
+            modifier = Modifier.size(28.dp).clip(CircleShape).background(colores.primaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = cobro.nombre.take(1),
+                color = colores.onPrimaryContainer,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = cobro.nombre,
+                color = colores.onSurface,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (urgente) {
+                Text(
+                    text = textoDias,
+                    color = colores.warning,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(colores.warning.copy(alpha = 0.16f))
+                        .padding(horizontal = 6.dp, vertical = 1.dp)
+                )
+            } else {
+                Text(text = textoDias, color = colores.onSurfaceVariant, fontSize = 11.sp)
+            }
+        }
+        Spacer(Modifier.width(6.dp))
         Text(
             text = formatearImporte(cobro.importe, "EUR"),
-            color = colores.onPrimaryContainer,
+            color = colores.onSurface,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = textoDias,
-            color = if (urgente) colores.warning else colores.onPrimaryContainer,
-            fontSize = 11.sp,
-            fontWeight = if (urgente) FontWeight.Bold else FontWeight.Normal
         )
     }
 }

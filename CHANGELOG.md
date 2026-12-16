@@ -12,12 +12,13 @@ Todas las versiones siguen [Semantic Versioning](https://semver.org/lang/es/):
 ### Mobile (Android)
 
 #### Added
-- **Widget que se adapta al tamaño** (`SizeMode.Responsive`): en 3×1 sigue mostrando el total del mes y el próximo cobro; desde 3×2 añade la lista de próximos cobros (3 filas, o hasta 6 si es más alto) con nombre, importe y "Hoy/Mañana/En N días". Ahora se añade en 3×2 por defecto.
-- **Aviso en ámbar** para lo que se cobra hoy o mañana, en el widget compacto y en la lista.
-- **Widget interactivo**: icono de la app en la cabecera, botón de actualizar (recalcula con la caché sin abrir la app) y cada cobro abre su ficha (mismo extra que los avisos).
+- **Widget rediseñado**: fondo limpio con la superficie del tema (blanco / gris muy oscuro), esquinas de 24 dp y el violeta como acento; con Material You toma los colores del fondo de pantalla.
+- **Se adapta al tamaño** (`SizeMode.Responsive`, 4 tamaños): 3×1 con lo que queda por pagar y el próximo cobro; desde 3×2 cabecera con el mes, importe "de X", **barra de progreso del mes** y cobros en tarjetas con la inicial del servicio; desde 3×3 pestañas y más cobros. Se añade en 3×2 por defecto.
+- **Interactivo sin abrir la app**: pestañas **"7 días / Este mes"** y botón de actualizar. Abre la app en el sitio justo: **"+" → nueva suscripción** (`EXTRA_NUEVA_SUSCRIPCION`), cada cobro → su ficha.
+- **Etiqueta ámbar** para lo que se cobra hoy o mañana.
 - **Página del widget en el tutorial** (ahora 4 páginas): vista previa y botón "Añadir a la pantalla de inicio" (`requestPinAppWidget`), con los pasos a mano si el launcher no lo admite.
-- **Ajustes › Pantalla de inicio**: explica el widget, dice si ya está añadido y permite añadirlo con un toque.
-- Vista previa del selector de widgets actualizada al nuevo diseño.
+- **Ajustes › Pantalla de inicio**: dice si el widget ya está añadido y abre una ventana con la vista previa y el botón para añadirlo.
+- Vista previa del selector de widgets con el diseño nuevo.
 
 ---
 

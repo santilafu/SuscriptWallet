@@ -7,9 +7,12 @@ import android.os.Build
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.edit
 import androidx.glance.ColorFilter
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -17,25 +20,30 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalSize
+import androidx.glance.action.Action
 import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.appWidgetBackground
 import androidx.glance.appwidget.cornerRadius
 import androidx.glance.appwidget.provideContent
 import androidx.glance.appwidget.updateAll
 import androidx.glance.background
 import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
+import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
-import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
+import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
@@ -80,56 +88,71 @@ private const val PREFS = "subia_cache"
 private const val KEY_SUMMARY = "dashboard_summary"
 private const val KEY_SUBS = "dashboard_subscriptions"
 private const val KEY_DYNAMIC_COLOR = "dynamic_color_enabled"
-private const val DIAS_WIDGET = 7
+/** Pestaña elegida en el widget: false = próximos 7 días, true = lo que queda del mes. */
+private const val KEY_VISTA_MES = "widget_vista_mes"
+private const val DIAS_SEMANA = 7
 
-/** Cobros a 1 día o menos (hoy/mañana): se pintan en ámbar para que salten a la vista. */
+/** Cobros a 1 día o menos (hoy/mañana): etiqueta ámbar para que salten a la vista. */
 private const val DIAS_URGENTE = 1
 
 /**
  * Tamaños que reconoce el widget (SizeMode.Responsive): el launcher elige el mayor que quepa.
- * - COMPACTO (3×1): total del mes + próximo cobro, como siempre.
- * - MEDIANO (≈3×2): total + lista de los 3 próximos cobros.
- * - ALTO (≈3×3 o más): total + lista de hasta 6 cobros.
+ * - COMPACTO (3×1): lo que queda por pagar este mes y el próximo cobro.
+ * - MEDIANO (≈3×2): cabecera con acciones, total con barra del mes y 2 cobros.
+ * - ALTO (≈3×3): además, pestañas "7 días / Este mes" y 3 cobros.
+ * - MUY_ALTO (≈3×4 o más): pestañas y 4 cobros.
  */
 private val TAM_COMPACTO = DpSize(180.dp, 80.dp)
 private val TAM_MEDIANO = DpSize(180.dp, 150.dp)
 private val TAM_ALTO = DpSize(180.dp, 230.dp)
-private const val FILAS_MEDIANO = 3
-private const val FILAS_ALTO = 6
+private val TAM_MUY_ALTO = DpSize(180.dp, 300.dp)
 
-/** Ámbar de aviso: oscuro sobre fondo claro y claro sobre fondo oscuro (mismos tokens que la app). */
+/** Ámbar de aviso: texto oscuro sobre fondo claro y claro sobre oscuro (mismos tokens que la app). */
 private val ColorUrgente = ColorProvider(day = WarningOnLight, night = Warning)
+/** Fondo de la etiqueta "Hoy/Mañana": ámbar muy suave (amber-100 en claro, ámbar al 20 % en oscuro). */
+private val ColorUrgenteFondo = ColorProvider(day = Color(0xFFFEF3C7), night = Color(0x33F59E0B))
 
 /**
- * Lo que pinta el widget: total previsto del mes, cobros de los próximos 7 días ([proximos],
- * para la vista compacta) y todos los de la tira de 14 días ([lista], para la vista con lista).
+ * Lo que pinta el widget.
+ * @property porPagar lo que queda por cobrar este mes (desde hoy), ya formateado.
+ * @property totalMes lo que vence en el mes natural entero, o null si no se conoce.
+ * @property progreso fracción ya pagada del mes (0..1), o null si no hay cobros este mes.
+ * @property semana cobros de los próximos 7 días; [mes] los que quedan del mes natural.
  */
 private data class DatosWidget(
+    val porPagar: String,
     val totalMes: String?,
-    val proximos: List<CobroPrevisto>,
-    val lista: List<CobroPrevisto>,
+    val progreso: Float?,
+    val semana: List<CobroPrevisto>,
+    val mes: List<CobroPrevisto>,
     val hoy: LocalDate
 )
 
 /**
- * Widget de pantalla de inicio: total que viene este mes y el próximo cobro (más cuántos
- * quedan en la semana), calculados con la misma proyección que la tira del Dashboard a partir
- * de la caché de suscripciones ("subia_cache"). Colores del tema (claro/oscuro y Material You
- * si el usuario lo activó) vía [GlanceTheme] (W-01). Al pulsarlo abre la app en Inicio.
+ * Widget de pantalla de inicio. Diseño limpio sobre la superficie del tema (blanco / gris muy
+ * oscuro) con el violeta de la marca como acento; con Material You activado en Ajustes toma los
+ * colores del fondo de pantalla (Android 12+).
+ *
+ * Interacción sin abrir la app: pestañas "7 días / Este mes" y botón de actualizar. Abre la app
+ * en el sitio justo: "+" → nueva suscripción, cada cobro → su ficha, el resto → Inicio.
+ * Los datos salen de la caché de suscripciones ("subia_cache"), con la misma proyección que el
+ * Dashboard: el widget nunca llama al servidor.
  */
 class ResumenWidget : GlanceAppWidget() {
 
-    override val sizeMode = SizeMode.Responsive(setOf(TAM_COMPACTO, TAM_MEDIANO, TAM_ALTO))
+    override val sizeMode = SizeMode.Responsive(setOf(TAM_COMPACTO, TAM_MEDIANO, TAM_ALTO, TAM_MUY_ALTO))
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         // Lectura de SharedPreferences + parseo JSON + proyección fuera del hilo principal.
         val datos = withContext(Dispatchers.IO) { leerDatos(context) }
-        val dinamico = withContext(Dispatchers.IO) { materialYouActivado(context) }
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val dinamico = withContext(Dispatchers.IO) { prefs.getBoolean(KEY_DYNAMIC_COLOR, false) }
+        val vistaMes = withContext(Dispatchers.IO) { prefs.getBoolean(KEY_VISTA_MES, false) }
         provideContent {
-            // Material You si el usuario lo activó en Ajustes (Android 12+); si no, la paleta índigo de la app.
+            // Material You si el usuario lo activó en Ajustes (Android 12+); si no, la paleta de la app.
             val colores = if (dinamico && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) GlanceTheme.colors else ColoresMarca
             GlanceTheme(colors = colores) {
-                ContenidoWidget(context, datos)
+                ContenidoWidget(context, datos, vistaMes)
             }
         }
     }
@@ -142,12 +165,20 @@ class ResumenWidget : GlanceAppWidget() {
             ?.let { raw -> runCatching { widgetJson.decodeFromString<List<Subscription>>(raw) }.getOrNull() }
         if (subs != null) {
             val proyeccion = calcularProyeccionCobros(subs, hoy)
-            val total = proyeccion.totalMesActual.entries.firstOrNull()
+            // Una sola divisa en pantalla: la de lo que queda por pagar (o la del mes, o la primera).
+            val moneda = proyeccion.totalMesActual.keys.firstOrNull()
+                ?: proyeccion.totalMesCompleto.keys.firstOrNull()
+                ?: subs.firstOrNull()?.moneda ?: "EUR"
+            val restante = proyeccion.totalMesActual[moneda] ?: 0.0
+            val completo = proyeccion.totalMesCompleto[moneda]
+            val progreso = completo?.takeIf { it > 0.0 }
+                ?.let { ((it - restante) / it).toFloat().coerceIn(0f, 1f) }
             return DatosWidget(
-                totalMes = total?.let { formatearImporte(it.value, it.key) }
-                    ?: formatearImporte(0.0, subs.firstOrNull()?.moneda ?: "EUR"),
-                proximos = proyeccion.dias.take(DIAS_WIDGET).flatMap { it.cobros },
-                lista = proyeccion.cobrosTira,
+                porPagar = formatearImporte(restante, moneda),
+                totalMes = completo?.takeIf { it > 0.0 }?.let { formatearImporte(it, moneda) },
+                progreso = progreso,
+                semana = proyeccion.dias.take(DIAS_SEMANA).flatMap { it.cobros },
+                mes = proyeccion.diasMes.filter { it.fecha >= hoy }.flatMap { it.cobros },
                 hoy = hoy
             )
         }
@@ -157,15 +188,14 @@ class ResumenWidget : GlanceAppWidget() {
             ?.let { raw -> runCatching { widgetJson.decodeFromString<DashboardSummary>(raw) }.getOrNull() }
             ?: return null
         return DatosWidget(
-            totalMes = formatearImporte(resumen.gastoMensual, "EUR"),
-            proximos = emptyList(),
-            lista = emptyList(),
+            porPagar = formatearImporte(resumen.gastoMensual, "EUR"),
+            totalMes = null,
+            progreso = null,
+            semana = emptyList(),
+            mes = emptyList(),
             hoy = hoy
         )
     }
-
-    private fun materialYouActivado(context: Context): Boolean =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DYNAMIC_COLOR, false)
 }
 
 /** Misma paleta que `SubIATheme` (Theme.kt mantiene sus esquemas privados; se replican aquí los tokens usados). */
@@ -184,198 +214,330 @@ private val ColoresMarca = ColorProviders(
     )
 )
 
+// ───────────────────────────── Interfaz ─────────────────────────────
+
 @Composable
-private fun ContenidoWidget(context: Context, datos: DatosWidget?) {
-    val tam = LocalSize.current
-    val colores = GlanceTheme.colors
+private fun ContenidoWidget(context: Context, datos: DatosWidget?, vistaMes: Boolean) {
+    val alto = LocalSize.current.height
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(colores.primaryContainer)
-            .cornerRadius(16.dp)
-            .padding(14.dp)
-            .clickable(actionStartActivity(Intent(context, MainActivity::class.java))),
-        verticalAlignment = if (tam.height < TAM_MEDIANO.height) Alignment.CenterVertically else Alignment.Top
+            .appWidgetBackground()
+            .background(GlanceTheme.colors.surface)
+            .cornerRadius(24.dp)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .clickable(abrirApp(context)),
+        verticalAlignment = if (alto < TAM_MEDIANO.height) Alignment.CenterVertically else Alignment.Top
     ) {
         when {
-            tam.height < TAM_MEDIANO.height -> VistaCompacta(context, datos)
-            tam.height < TAM_ALTO.height -> VistaLista(context, datos, FILAS_MEDIANO)
-            else -> VistaLista(context, datos, FILAS_ALTO)
+            alto < TAM_MEDIANO.height -> VistaCompacta(context, datos)
+            alto < TAM_ALTO.height -> VistaCompleta(context, datos, vistaMes, filas = 2, conPestanas = false)
+            alto < TAM_MUY_ALTO.height -> VistaCompleta(context, datos, vistaMes, filas = 3, conPestanas = true)
+            else -> VistaCompleta(context, datos, vistaMes, filas = 4, conPestanas = true)
+        }
+    }
+}
+
+/** 3×1: "Por pagar este mes" con el importe grande y el próximo cobro (etiqueta ámbar si es ya). */
+@Composable
+private fun VistaCompacta(context: Context, datos: DatosWidget?) {
+    val colores = GlanceTheme.colors
+    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        LogoApp(context, 16.dp)
+        Spacer(GlanceModifier.width(6.dp))
+        Text(
+            text = context.getString(R.string.widget_left_this_month),
+            modifier = GlanceModifier.defaultWeight(),
+            style = TextStyle(color = colores.onSurfaceVariant, fontSize = 11.sp),
+            maxLines = 1
+        )
+    }
+    Text(
+        text = datos?.porPagar ?: "—",
+        style = TextStyle(color = colores.onSurface, fontSize = 24.sp, fontWeight = FontWeight.Bold),
+        maxLines = 1
+    )
+    val proximo = datos?.semana?.firstOrNull()
+    when {
+        datos == null -> TextoSecundario(context.getString(R.string.widget_no_data))
+        proximo == null -> TextoSecundario(context.getString(R.string.widget_no_charges_week))
+        else -> Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "${proximo.nombre} · ${formatearImporte(proximo.importe, proximo.moneda)}",
+                modifier = GlanceModifier.defaultWeight(),
+                style = TextStyle(color = colores.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                maxLines = 1
+            )
+            Spacer(GlanceModifier.width(6.dp))
+            EtiquetaFecha(context, datos.hoy.daysUntil(proximo.fecha))
         }
     }
 }
 
 /**
- * Cabecera común: icono de la app + "Gasto este mes" + botón de actualizar, y debajo el importe.
- * El botón recalcula con la caché (al cambiar de día "Mañana" pasa a "Hoy" sin abrir la app).
+ * Widget grande: cabecera (logo, mes, "+", actualizar), lo que queda por pagar con la barra del
+ * mes, pestañas opcionales y la lista de cobros como tarjetas pulsables.
  */
 @Composable
-private fun CabeceraTotal(context: Context, datos: DatosWidget?, tamTotal: Int) {
+private fun VistaCompleta(context: Context, datos: DatosWidget?, vistaMes: Boolean, filas: Int, conPestanas: Boolean) {
     val colores = GlanceTheme.colors
-    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Image(
-            provider = ImageProvider(R.drawable.widget_logo),
-            contentDescription = context.getString(R.string.app_name),
-            modifier = GlanceModifier.size(18.dp).cornerRadius(5.dp)
-        )
-        Spacer(GlanceModifier.width(6.dp))
+    Cabecera(context, datos)
+    Spacer(GlanceModifier.height(6.dp))
+
+    Row(verticalAlignment = Alignment.Bottom) {
         Text(
-            text = context.getString(R.string.widget_monthly_label),
-            modifier = GlanceModifier.defaultWeight(),
-            style = TextStyle(color = colores.onPrimaryContainer, fontSize = 12.sp),
+            text = datos?.porPagar ?: "—",
+            style = TextStyle(color = colores.onSurface, fontSize = 24.sp, fontWeight = FontWeight.Bold),
             maxLines = 1
         )
-        Image(
-            provider = ImageProvider(R.drawable.ic_widget_refresh),
-            contentDescription = context.getString(R.string.widget_refresh),
-            colorFilter = ColorFilter.tint(colores.onPrimaryContainer),
-            modifier = GlanceModifier
-                .size(18.dp)
-                .clickable(actionRunCallback<AccionRefrescarWidget>())
+        datos?.totalMes?.let { total ->
+            Spacer(GlanceModifier.width(6.dp))
+            Text(
+                text = context.getString(R.string.widget_of_total, total),
+                modifier = GlanceModifier.padding(bottom = 3.dp),
+                style = TextStyle(color = colores.onSurfaceVariant, fontSize = 12.sp),
+                maxLines = 1
+            )
+        }
+    }
+    datos?.progreso?.let { progreso ->
+        Spacer(GlanceModifier.height(6.dp))
+        LinearProgressIndicator(
+            progress = progreso,
+            modifier = GlanceModifier.fillMaxWidth().height(6.dp).cornerRadius(3.dp),
+            color = colores.primary,
+            backgroundColor = colores.surfaceVariant
         )
     }
-    Text(
-        text = datos?.totalMes ?: "—",
-        style = TextStyle(
-            color = colores.onPrimaryContainer,
-            fontSize = tamTotal.sp,
-            fontWeight = FontWeight.Bold
-        ),
-        maxLines = 1
-    )
-}
-
-/** 3×1: total del mes, próximo cobro (en ámbar si es hoy o mañana) y cuántos más esta semana. */
-@Composable
-private fun VistaCompacta(context: Context, datos: DatosWidget?) {
-    val colores = GlanceTheme.colors
-    CabeceraTotal(context, datos, tamTotal = 26)
-    Spacer(GlanceModifier.height(4.dp))
-
-    val proximo = datos?.proximos?.firstOrNull()
-    val diasProximo = if (datos != null && proximo != null) datos.hoy.daysUntil(proximo.fecha) else null
-    val linea = when {
-        datos == null -> context.getString(R.string.widget_no_data)
-        proximo == null || diasProximo == null -> context.getString(R.string.widget_no_charges_week)
-        else -> context.getString(
-            R.string.widget_next,
-            "${proximo.nombre} · ${formatearImporte(proximo.importe, proximo.moneda)}",
-            textoDiasRelativo(context, diasProximo)
-        )
-    }
-    val urgente = diasProximo != null && diasProximo <= DIAS_URGENTE
-    Text(
-        text = linea,
-        style = TextStyle(
-            color = if (urgente) ColorUrgente else colores.onPrimaryContainer,
-            fontSize = 12.sp,
-            fontWeight = if (urgente) FontWeight.Bold else FontWeight.Medium
-        ),
-        maxLines = 1
-    )
-    val restantes = (datos?.proximos?.size ?: 0) - 1
-    if (restantes > 0) {
-        Text(
-            text = context.resources.getQuantityString(R.plurals.widget_more_this_week, restantes, restantes),
-            style = TextStyle(color = colores.onPrimaryContainer, fontSize = 11.sp),
-            maxLines = 1
-        )
-    }
-}
-
-/** Widget grande: total del mes y lista de los próximos cobros (14 días), hasta [filas] filas. */
-@Composable
-private fun VistaLista(context: Context, datos: DatosWidget?, filas: Int) {
-    val colores = GlanceTheme.colors
-    CabeceraTotal(context, datos, tamTotal = 22)
-    Spacer(GlanceModifier.height(8.dp))
-    Text(
-        text = context.getString(R.string.widget_upcoming_title),
-        style = TextStyle(color = colores.onPrimaryContainer, fontSize = 11.sp, fontWeight = FontWeight.Medium)
-    )
-    Spacer(GlanceModifier.height(2.dp))
+    Spacer(GlanceModifier.height(10.dp))
 
     if (datos == null) {
         TextoSecundario(context.getString(R.string.widget_no_data))
         return
     }
-    val lista = datos.lista
-    when {
-        lista.isEmpty() -> TextoSecundario(context.getString(R.string.widget_no_charges_upcoming))
-        else -> {
-            // Glance admite como mucho 10 hijos por Column: las filas van en su propia columna.
-            Column(modifier = GlanceModifier.fillMaxWidth()) {
-                lista.take(filas).forEach { FilaCobro(context, it, datos.hoy) }
-            }
-            val restantes = lista.size - filas
-            if (restantes > 0) {
-                TextoSecundario(
-                    context.resources.getQuantityString(R.plurals.widget_more_upcoming, restantes, restantes)
-                )
-            }
+    // Sin pestañas (3×2) siempre los próximos 7 días: es lo más útil en poco espacio.
+    val mostrarMes = conPestanas && vistaMes
+    if (conPestanas) {
+        Pestanas(context, mostrarMes)
+        Spacer(GlanceModifier.height(8.dp))
+    }
+
+    val lista = if (mostrarMes) datos.mes else datos.semana
+    if (lista.isEmpty()) {
+        TextoSecundario(
+            context.getString(if (mostrarMes) R.string.widget_no_charges_month else R.string.widget_no_charges_week)
+        )
+        return
+    }
+    // Glance admite como mucho 10 hijos por Column: las tarjetas van en su propia columna.
+    Column(modifier = GlanceModifier.fillMaxWidth()) {
+        lista.take(filas).forEachIndexed { i, cobro ->
+            if (i > 0) Spacer(GlanceModifier.height(4.dp))
+            TarjetaCobro(context, cobro, datos.hoy)
         }
+    }
+    val restantes = lista.size - filas
+    if (restantes > 0) {
+        Spacer(GlanceModifier.height(4.dp))
+        TextoSecundario(context.resources.getQuantityString(R.plurals.widget_more_upcoming, restantes, restantes))
     }
 }
 
-/** Una fila de la lista: nombre · importe · "Mañana" (ámbar y en negrita si es hoy o mañana). */
+/** Logo + nombre del mes + botones redondos "+" (nueva suscripción) y actualizar. */
 @Composable
-private fun FilaCobro(context: Context, cobro: CobroPrevisto, hoy: LocalDate) {
+private fun Cabecera(context: Context, datos: DatosWidget?) {
     val colores = GlanceTheme.colors
-    val dias = hoy.daysUntil(cobro.fecha)
-    val urgente = dias <= DIAS_URGENTE
-    val colorFecha = if (urgente) ColorUrgente else colores.onPrimaryContainer
+    Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        LogoApp(context, 20.dp)
+        Spacer(GlanceModifier.width(8.dp))
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            Text(
+                text = datos?.let { nombreDelMes(context, it.hoy) } ?: context.getString(R.string.app_name),
+                style = TextStyle(color = colores.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                maxLines = 1
+            )
+            Text(
+                text = context.getString(R.string.widget_left_this_month),
+                style = TextStyle(color = colores.onSurfaceVariant, fontSize = 10.sp),
+                maxLines = 1
+            )
+        }
+        BotonRedondo(
+            icono = R.drawable.ic_widget_add,
+            descripcion = context.getString(R.string.widget_new_subscription),
+            accion = actionStartActivity(intentNuevaSuscripcion(context))
+        )
+        Spacer(GlanceModifier.width(6.dp))
+        BotonRedondo(
+            icono = R.drawable.ic_widget_refresh,
+            descripcion = context.getString(R.string.widget_refresh),
+            accion = actionRunCallback<AccionRefrescarWidget>()
+        )
+    }
+}
+
+/** Pestañas "7 días" / "Este mes": cambian la lista sin abrir la app. */
+@Composable
+private fun Pestanas(context: Context, mostrarMes: Boolean) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Pestana(context.getString(R.string.widget_tab_week), seleccionada = !mostrarMes, vistaMes = false)
+        Spacer(GlanceModifier.width(6.dp))
+        Pestana(context.getString(R.string.widget_tab_month), seleccionada = mostrarMes, vistaMes = true)
+    }
+}
+
+@Composable
+private fun Pestana(texto: String, seleccionada: Boolean, vistaMes: Boolean) {
+    val colores = GlanceTheme.colors
+    Text(
+        text = texto,
+        modifier = GlanceModifier
+            .background(if (seleccionada) colores.primary else colores.surfaceVariant)
+            .cornerRadius(12.dp)
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .clickable(actionRunCallback<AccionCambiarVista>(actionParametersOf(ParamVistaMes to vistaMes))),
+        style = TextStyle(
+            color = if (seleccionada) colores.onPrimary else colores.onSurfaceVariant,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium
+        ),
+        maxLines = 1
+    )
+}
+
+/** Un cobro como tarjeta: inicial en círculo, nombre, cuándo (ámbar si es ya) e importe. Abre su ficha. */
+@Composable
+private fun TarjetaCobro(context: Context, cobro: CobroPrevisto, hoy: LocalDate) {
+    val colores = GlanceTheme.colors
     Row(
         modifier = GlanceModifier
             .fillMaxWidth()
-            .padding(vertical = 2.dp)
+            .background(colores.surfaceVariant)
+            .cornerRadius(14.dp)
+            .padding(horizontal = 8.dp, vertical = 6.dp)
             .clickable(actionStartActivity(intentAbrirSuscripcion(context, cobro.suscripcionId))),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = cobro.nombre,
-            modifier = GlanceModifier.defaultWeight(),
-            style = TextStyle(color = colores.onPrimaryContainer, fontSize = 12.sp),
-            maxLines = 1
-        )
+        Box(
+            modifier = GlanceModifier
+                .size(28.dp)
+                .background(colores.primaryContainer)
+                .cornerRadius(14.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = cobro.nombre.trim().take(1).uppercase(),
+                style = TextStyle(color = colores.onPrimaryContainer, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            )
+        }
+        Spacer(GlanceModifier.width(8.dp))
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            Text(
+                text = cobro.nombre,
+                style = TextStyle(color = colores.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Medium),
+                maxLines = 1
+            )
+            EtiquetaFecha(context, hoy.daysUntil(cobro.fecha))
+        }
+        Spacer(GlanceModifier.width(6.dp))
         Text(
             text = formatearImporte(cobro.importe, cobro.moneda),
-            modifier = GlanceModifier.padding(start = 8.dp),
-            style = TextStyle(color = colores.onPrimaryContainer, fontSize = 12.sp, fontWeight = FontWeight.Bold),
-            maxLines = 1
-        )
-        Text(
-            text = textoDiasRelativo(context, dias),
-            modifier = GlanceModifier.padding(start = 8.dp),
-            style = TextStyle(
-                color = colorFecha,
-                fontSize = 11.sp,
-                fontWeight = if (urgente) FontWeight.Bold else FontWeight.Normal
-            ),
+            style = TextStyle(color = colores.onSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold),
             maxLines = 1
         )
     }
+}
+
+/** "Hoy" / "Mañana" en etiqueta ámbar; "En 5 días" en texto secundario. */
+@Composable
+private fun EtiquetaFecha(context: Context, dias: Int) {
+    val texto = textoDiasRelativo(context, dias)
+    if (dias <= DIAS_URGENTE) {
+        Text(
+            text = texto,
+            modifier = GlanceModifier
+                .background(ColorUrgenteFondo)
+                .cornerRadius(6.dp)
+                .padding(horizontal = 6.dp, vertical = 1.dp),
+            style = TextStyle(color = ColorUrgente, fontSize = 10.sp, fontWeight = FontWeight.Bold),
+            maxLines = 1
+        )
+    } else {
+        Text(
+            text = texto,
+            style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp),
+            maxLines = 1
+        )
+    }
+}
+
+/** Botón circular con icono teñido del color del texto. */
+@Composable
+private fun BotonRedondo(icono: Int, descripcion: String, accion: Action) {
+    val colores = GlanceTheme.colors
+    Box(
+        modifier = GlanceModifier
+            .size(30.dp)
+            .background(colores.surfaceVariant)
+            .cornerRadius(15.dp)
+            .clickable(accion),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            provider = ImageProvider(icono),
+            contentDescription = descripcion,
+            colorFilter = ColorFilter.tint(colores.onSurface),
+            modifier = GlanceModifier.size(16.dp)
+        )
+    }
+}
+
+@Composable
+private fun LogoApp(context: Context, tam: Dp) {
+    Image(
+        provider = ImageProvider(R.drawable.widget_logo),
+        contentDescription = context.getString(R.string.app_name),
+        modifier = GlanceModifier.size(tam).cornerRadius(tam / 4)
+    )
 }
 
 @Composable
 private fun TextoSecundario(texto: String) {
     Text(
         text = texto,
-        style = TextStyle(color = GlanceTheme.colors.onPrimaryContainer, fontSize = 11.sp),
+        style = TextStyle(color = GlanceTheme.colors.onSurfaceVariant, fontSize = 11.sp),
         maxLines = 1
     )
 }
 
-/**
- * Abre la app en el detalle de la suscripción: mismo extra que los avisos de cobro
- * ([MainActivity.EXTRA_SUSCRIPCION_ID]). La URI propia hace único cada intent: los extras no
- * cuentan para distinguir PendingIntents y, sin ella, todas las filas abrirían la misma.
- */
-private fun intentAbrirSuscripcion(context: Context, suscripcionId: Long): Intent =
+// ───────────────────────────── Acciones ─────────────────────────────
+
+private fun abrirApp(context: Context) = actionStartActivity(Intent(context, MainActivity::class.java))
+
+private fun intentBase(context: Context, ruta: String): Intent =
     Intent(context, MainActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-        data = Uri.parse("subia://widget/suscripcion/$suscripcionId")
+        // URI propia: hace único cada intent (los extras no distinguen PendingIntents; sin ella
+        // todas las tarjetas abrirían la misma suscripción). MainActivity solo atiende subia://gmail.
+        data = Uri.parse("subia://widget/$ruta")
+    }
+
+/** Abre la ficha de la suscripción: mismo extra que los avisos ([MainActivity.EXTRA_SUSCRIPCION_ID]). */
+private fun intentAbrirSuscripcion(context: Context, suscripcionId: Long): Intent =
+    intentBase(context, "suscripcion/$suscripcionId").apply {
         if (suscripcionId > 0) putExtra(MainActivity.EXTRA_SUSCRIPCION_ID, suscripcionId)
     }
+
+/** Abre el formulario de alta ([MainActivity.EXTRA_NUEVA_SUSCRIPCION]). */
+private fun intentNuevaSuscripcion(context: Context): Intent =
+    intentBase(context, "nueva").putExtra(MainActivity.EXTRA_NUEVA_SUSCRIPCION, true)
+
+/** "Diciembre" en el idioma de la app (las mayúsculas de "diciembre" no las pone el sistema). */
+private fun nombreDelMes(context: Context, hoy: LocalDate): String {
+    val locale = context.resources.configuration.locales[0]
+    return hoy.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)
+        .replaceFirstChar { it.titlecase(locale) }
+}
 
 /** "Hoy", "Mañana", "En 3 días" fuera de Compose (recursos del contexto). */
 private fun textoDiasRelativo(context: Context, dias: Int): String = when {
@@ -389,10 +551,23 @@ suspend fun actualizarWidgetResumen(context: Context) {
     runCatching { ResumenWidget().updateAll(context.applicationContext) }
 }
 
-/** Botón "Actualizar" del widget: vuelve a leer la caché y repinta esa instancia. */
+/** Botón "Actualizar": vuelve a leer la caché y repinta (al cambiar de día "Mañana" pasa a "Hoy"). */
 class AccionRefrescarWidget : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         ResumenWidget().update(context, glanceId)
+    }
+}
+
+private val ParamVistaMes = ActionParameters.Key<Boolean>("vista_mes")
+
+/** Pestañas "7 días / Este mes": guarda la elegida y repinta todas las instancias. */
+class AccionCambiarVista : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val vistaMes = parameters[ParamVistaMes] ?: false
+        withContext(Dispatchers.IO) {
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit { putBoolean(KEY_VISTA_MES, vistaMes) }
+        }
+        ResumenWidget().updateAll(context)
     }
 }
 

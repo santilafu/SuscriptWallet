@@ -263,23 +263,20 @@
     <string name="onb3_title">Nunca mais uma cobrança surpresa</string>
     <string name="onb3_desc">Avisamos antes de cada renovação e antes de terminar um teste gratuito, para cancelar a tempo.</string>
     <!-- Widget -->
-    <string name="widget_monthly_label">Gasto este mês</string>
-    <string name="widget_next">Próxima: %1$s · %2$s</string>
     <string name="widget_no_data">Abra a app para começar</string>
     <string name="widget_description">Gasto do mês e próximas cobranças num relance</string>
     <string name="widget_no_charges_week">Sem cobranças esta semana</string>
-    <plurals name="widget_more_this_week">
-        <item quantity="one">+%d cobrança esta semana</item>
-        <item quantity="many">+%d cobranças esta semana</item>
-        <item quantity="other">+%d cobranças esta semana</item>
-    </plurals>
-    <string name="widget_upcoming_title">Próximas cobranças</string>
-    <string name="widget_no_charges_upcoming">Sem cobranças nas próximas 2 semanas</string>
     <plurals name="widget_more_upcoming">
         <item quantity="one">+%d cobrança</item>
         <item quantity="many">+%d cobranças</item>
         <item quantity="other">+%d cobranças</item>
     </plurals>
+    <string name="widget_left_this_month">Por pagar este mês</string>
+    <string name="widget_of_total">de %1$s</string>
+    <string name="widget_tab_week">7 dias</string>
+    <string name="widget_tab_month">Este mês</string>
+    <string name="widget_new_subscription">Nova subscrição</string>
+    <string name="widget_no_charges_month">Sem mais cobranças este mês</string>
     <string name="widget_refresh">Atualizar</string>
     <string name="onb_widget_title">As suas cobranças, sem abrir a app</string>
     <string name="onb_widget_desc">Adicione o widget ao ecrã principal para ver o gasto do mês e as próximas cobranças num relance. O que é cobrado hoje ou amanhã aparece em destaque.</string>
@@ -291,7 +288,7 @@
     <string name="settings_widget_title">Widget do SuscriptWallet</string>
     <string name="settings_widget_desc_off">Gasto do mês e próximas cobranças sem abrir a app</string>
     <string name="settings_widget_desc_on">Adicionado. Estique-o para ver a lista de cobranças</string>
-    <string name="widget_dialog_tip">Estique-o para cima para ver a lista das próximas cobranças. Toque numa cobrança para a abrir e na seta para atualizar.</string>
+    <string name="widget_dialog_tip">Alterne entre «7 dias» e «Este mês» sem abrir a app, toque numa cobrança para ver os detalhes ou em «+» para adicionar uma subscrição. Estique-o para ver mais cobranças.</string>
     <!-- Identificação pelo Gmail -->
     <string name="gmail_detect_section">Identificação automática</string>
     <string name="gmail_detect_desc">Encontra as suas assinaturas lendo o seu Gmail, sem escrever nada à mão.</string>

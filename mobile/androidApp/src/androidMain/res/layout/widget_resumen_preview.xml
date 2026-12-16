@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Vista previa estática del widget en el selector del launcher (API 31+, W-02).
-     Mismo contenido que pinta Glance en 3×2: cabecera con icono, gasto del mes y próximos cobros
-     (el de mañana en ámbar, como en el widget real). -->
+     Mismo diseño que pinta Glance en 3×2: cabecera, lo que queda por pagar con la barra del mes
+     y dos cobros en tarjeta (el de mañana en ámbar). Colores del tema claro. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="14dp"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp"
     android:background="@drawable/widget_resumen_preview_bg"
     tools:ignore="HardcodedText">
 
@@ -18,57 +19,134 @@
         android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:contentDescription="@null"
             android:src="@drawable/widget_logo" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="@string/widget_monthly_label"
-            android:textColor="#5B21B6"
-            android:textSize="12sp" />
+            android:text="@string/widget_left_this_month"
+            android:textColor="#3D3949"
+            android:textSize="11sp" />
 
         <ImageView
-            android:layout_width="18dp"
-            android:layout_height="18dp"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_widget_add"
+            android:tint="#17151F" />
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="12dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_widget_refresh"
-            android:tint="#5B21B6" />
+            android:tint="#17151F" />
     </LinearLayout>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:text="73,97 €"
-        android:textColor="#5B21B6"
-        android:textSize="22sp"
+        android:textColor="#17151F"
+        android:textSize="24sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="@string/widget_upcoming_title"
-        android:textColor="#5B21B6"
-        android:textSize="11sp" />
+    <ProgressBar
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="6dp"
+        android:max="100"
+        android:progress="34"
+        android:progressTint="#7C3AED"
+        android:progressBackgroundTint="#F3F1F8" />
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="Netflix · 12,99 € · Mañana"
-        android:textColor="#B45309"
-        android:textSize="12sp"
-        android:textStyle="bold" />
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_preview_card_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp">
 
-    <TextView
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Netflix"
+                android:textColor="#17151F"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mañana"
+                android:textColor="#B45309"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="12,99 €"
+            android:textColor="#17151F"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Spotify · 10,99 € · En 3 días"
-        android:textColor="#5B21B6"
-        android:textSize="12sp" />
+        android:layout_marginTop="4dp"
+        android:background="@drawable/widget_preview_card_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="6dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Spotify"
+                android:textColor="#17151F"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="En 3 días"
+                android:textColor="#3D3949"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="10,99 €"
+            android:textColor="#17151F"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 </LinearLayout>

@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
     /** Suscripción a abrir porque el usuario tocó su aviso, o null. */
     private val suscripcionDesdeAviso = MutableStateFlow<Long?>(null)
 
+    /** true si el usuario tocó "+" en el widget: abrir el alta de suscripción. */
+    private val nuevaDesdeWidget = MutableStateFlow(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Debe ir antes de super.onCreate: instala el splash (Theme.SubIA.Starting) y
         // cambia a postSplashScreenTheme (Theme.SubIA) sin flash de fondo.
@@ -87,6 +90,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 val gmailStatus by gmailReturnStatus.collectAsState()
                 val suscripcionAviso by suscripcionDesdeAviso.collectAsState()
+                val abrirNueva by nuevaDesdeWidget.collectAsState()
 
                 SubIAApp(
                     navController = navController,
@@ -95,7 +99,9 @@ class MainActivity : AppCompatActivity() {
                     gmailReturnStatus = gmailStatus,
                     onGmailReturnConsumed = { gmailReturnStatus.value = null },
                     suscripcionDesdeAviso = suscripcionAviso,
-                    onSuscripcionDesdeAvisoConsumida = { suscripcionDesdeAviso.value = null }
+                    onSuscripcionDesdeAvisoConsumida = { suscripcionDesdeAviso.value = null },
+                    abrirNuevaSuscripcion = abrirNueva,
+                    onAbrirNuevaConsumida = { nuevaDesdeWidget.value = false }
                 )
             }
         }
@@ -135,9 +141,12 @@ class MainActivity : AppCompatActivity() {
         // con el que se creó la tarea, con el extra incluido: no es un toque nuevo en el aviso.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val id = intent.getLongExtra(EXTRA_SUSCRIPCION_ID, -1L)
-        // Consumido: que un getIntent() posterior no lo vuelva a ver.
+        val nueva = intent.getBooleanExtra(EXTRA_NUEVA_SUSCRIPCION, false)
+        // Consumidos: que un getIntent() posterior no los vuelva a ver.
         intent.removeExtra(EXTRA_SUSCRIPCION_ID)
+        intent.removeExtra(EXTRA_NUEVA_SUSCRIPCION)
         if (id > 0) suscripcionDesdeAviso.value = id
+        if (nueva) nuevaDesdeWidget.value = true
     }
 
     /** Captura el deep link subia://gmail/done?status=... y publica el resultado para la UI. */
@@ -151,5 +160,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         /** Extra del PendingIntent de los avisos con el id de la suscripción a abrir. */
         const val EXTRA_SUSCRIPCION_ID = "com.subia.android.extra.SUSCRIPCION_ID"
+
+        /** Extra del botón "+" del widget: abre el formulario de alta. */
+        const val EXTRA_NUEVA_SUSCRIPCION = "com.subia.android.extra.NUEVA_SUSCRIPCION"
     }
 }

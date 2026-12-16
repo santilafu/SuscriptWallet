@@ -111,7 +111,9 @@ fun SubIAApp(
     gmailReturnStatus: String? = null,
     onGmailReturnConsumed: () -> Unit = {},
     suscripcionDesdeAviso: Long? = null,
-    onSuscripcionDesdeAvisoConsumida: () -> Unit = {}
+    onSuscripcionDesdeAvisoConsumida: () -> Unit = {},
+    abrirNuevaSuscripcion: Boolean = false,
+    onAbrirNuevaConsumida: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
@@ -136,6 +138,7 @@ fun SubIAApp(
     val ambito = rememberCoroutineScope()
     val cerrarSesion: () -> Unit = {
         onSuscripcionDesdeAvisoConsumida()
+        onAbrirNuevaConsumida()
         authViewModel.logout(trasBorrarSesion = {
             ProgramadorAvisos.alCerrarSesion(contextoApp)
             // La caché ya está vacía: el widget deja de mostrar el gasto y los cobros de la
@@ -152,6 +155,14 @@ fun SubIAApp(
         navController.currentBackStackEntryFlow.first { !it.destination.hasRoute(LoginRoute::class) }
         navController.navigate(SuscripcionDetalleRoute(id)) { launchSingleTop = true }
         onSuscripcionDesdeAvisoConsumida()
+    }
+
+    // Botón "+" del widget: abre el alta en cuanto haya sesión, igual que el toque en un aviso.
+    LaunchedEffect(abrirNuevaSuscripcion, isLoggedIn) {
+        if (!abrirNuevaSuscripcion || !isLoggedIn) return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first { !it.destination.hasRoute(LoginRoute::class) }
+        navController.navigate(SuscripcionFormRoute()) { launchSingleTop = true }
+        onAbrirNuevaConsumida()
     }
 
     // Vuelta del consentimiento de Gmail (subia://gmail/done) cuando la pantalla de detección
