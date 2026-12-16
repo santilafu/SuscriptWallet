@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.subia.android.R
+import com.subia.android.ui.ServiceLogo
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.subia.android.ui.theme.success
 import com.subia.android.ui.theme.warning
@@ -198,17 +199,7 @@ private fun TarjetaEjemplo(cobro: CobroEjemplo) {
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier.size(28.dp).clip(CircleShape).background(colores.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = cobro.nombre.take(1),
-                color = colores.onPrimaryContainer,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        ServiceLogo(nombre = cobro.nombre, size = 30.dp, contentDescription = null)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
             Text(

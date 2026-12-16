@@ -16,6 +16,7 @@ Todas las versiones siguen [Semantic Versioning](https://semver.org/lang/es/):
 - **Se adapta al tamaño** (`SizeMode.Responsive`, 4 tamaños): 3×1 con lo que queda por pagar y el próximo cobro; desde 3×2 cabecera con el mes, importe "de X", **barra de progreso del mes** y cobros en tarjetas con la inicial del servicio; desde 3×3 pestañas y más cobros. Se añade en 3×2 por defecto.
 - **Interactivo sin abrir la app**: pestañas **"7 días / Este mes"** y botón de actualizar. Abre la app en el sitio justo: **"+" → nueva suscripción** (`EXTRA_NUEVA_SUSCRIPCION`), cada cobro → su ficha.
 - **Etiqueta ámbar** para lo que se cobra hoy o mañana.
+- **Logos reales de los servicios** en el widget y en sus vistas previas: mismas URLs que `ServiceLogo` (icon.horse → favicon de Google) cargadas con Coil, así que salen de la caché en disco sin red; sobre tarjeta blanca redondeada y con la inicial como respaldo.
 - **Página del widget en el tutorial** (ahora 4 páginas): vista previa y botón "Añadir a la pantalla de inicio" (`requestPinAppWidget`), con los pasos a mano si el launcher no lo admite.
 - **Ajustes › Pantalla de inicio**: dice si el widget ya está añadido y abre una ventana con la vista previa y el botón para añadirlo.
 - Vista previa del selector de widgets con el diseño nuevo.

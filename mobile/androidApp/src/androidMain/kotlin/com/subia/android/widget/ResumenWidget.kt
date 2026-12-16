@@ -2,6 +2,7 @@ package com.subia.android.widget
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import androidx.compose.material3.darkColorScheme
@@ -125,8 +126,13 @@ private data class DatosWidget(
     val progreso: Float?,
     val semana: List<CobroPrevisto>,
     val mes: List<CobroPrevisto>,
-    val hoy: LocalDate
+    val hoy: LocalDate,
+    /** Logo real de cada servicio por nombre (ver [cargarLogosWidget]); sin entrada → inicial. */
+    val logos: Map<String, Bitmap> = emptyMap()
 )
+
+/** Cobros como mucho visibles a la vez (4 filas en cada pestaña): solo de esos se cargan logos. */
+private const val MAX_FILAS = 4
 
 /**
  * Widget de pantalla de inicio. Diseño limpio sobre la superficie del tema (blanco / gris muy
@@ -144,7 +150,11 @@ class ResumenWidget : GlanceAppWidget() {
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         // Lectura de SharedPreferences + parseo JSON + proyección fuera del hilo principal.
-        val datos = withContext(Dispatchers.IO) { leerDatos(context) }
+        val datos = withContext(Dispatchers.IO) { leerDatos(context) }?.let { d ->
+            // Logos de los cobros que pueden verse (caché de Coil; la red solo si falta alguno).
+            val nombres = (d.semana.take(MAX_FILAS) + d.mes.take(MAX_FILAS)).map { it.nombre }
+            d.copy(logos = runCatching { cargarLogosWidget(context, nombres) }.getOrDefault(emptyMap()))
+        }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val dinamico = withContext(Dispatchers.IO) { prefs.getBoolean(KEY_DYNAMIC_COLOR, false) }
         val vistaMes = withContext(Dispatchers.IO) { prefs.getBoolean(KEY_VISTA_MES, false) }
@@ -233,7 +243,7 @@ private fun ContenidoWidget(context: Context, datos: DatosWidget?, vistaMes: Boo
             alto < TAM_MEDIANO.height -> VistaCompacta(context, datos)
             alto < TAM_ALTO.height -> VistaCompleta(context, datos, vistaMes, filas = 2, conPestanas = false)
             alto < TAM_MUY_ALTO.height -> VistaCompleta(context, datos, vistaMes, filas = 3, conPestanas = true)
-            else -> VistaCompleta(context, datos, vistaMes, filas = 4, conPestanas = true)
+            else -> VistaCompleta(context, datos, vistaMes, filas = MAX_FILAS, conPestanas = true)
         }
     }
 }
@@ -262,6 +272,8 @@ private fun VistaCompacta(context: Context, datos: DatosWidget?) {
         datos == null -> TextoSecundario(context.getString(R.string.widget_no_data))
         proximo == null -> TextoSecundario(context.getString(R.string.widget_no_charges_week))
         else -> Row(verticalAlignment = Alignment.CenterVertically) {
+            LogoServicio(proximo.nombre, datos.logos[proximo.nombre], 18.dp)
+            Spacer(GlanceModifier.width(6.dp))
             Text(
                 text = "${proximo.nombre} · ${formatearImporte(proximo.importe, proximo.moneda)}",
                 modifier = GlanceModifier.defaultWeight(),
@@ -333,7 +345,7 @@ private fun VistaCompleta(context: Context, datos: DatosWidget?, vistaMes: Boole
     Column(modifier = GlanceModifier.fillMaxWidth()) {
         lista.take(filas).forEachIndexed { i, cobro ->
             if (i > 0) Spacer(GlanceModifier.height(4.dp))
-            TarjetaCobro(context, cobro, datos.hoy)
+            TarjetaCobro(context, cobro, datos.hoy, datos.logos[cobro.nombre])
         }
     }
     val restantes = lista.size - filas
@@ -405,9 +417,9 @@ private fun Pestana(texto: String, seleccionada: Boolean, vistaMes: Boolean) {
     )
 }
 
-/** Un cobro como tarjeta: inicial en círculo, nombre, cuándo (ámbar si es ya) e importe. Abre su ficha. */
+/** Un cobro como tarjeta: logo del servicio, nombre, cuándo (ámbar si es ya) e importe. Abre su ficha. */
 @Composable
-private fun TarjetaCobro(context: Context, cobro: CobroPrevisto, hoy: LocalDate) {
+private fun TarjetaCobro(context: Context, cobro: CobroPrevisto, hoy: LocalDate, logo: Bitmap?) {
     val colores = GlanceTheme.colors
     Row(
         modifier = GlanceModifier
@@ -418,18 +430,7 @@ private fun TarjetaCobro(context: Context, cobro: CobroPrevisto, hoy: LocalDate)
             .clickable(actionStartActivity(intentAbrirSuscripcion(context, cobro.suscripcionId))),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = GlanceModifier
-                .size(28.dp)
-                .background(colores.primaryContainer)
-                .cornerRadius(14.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = cobro.nombre.trim().take(1).uppercase(),
-                style = TextStyle(color = colores.onPrimaryContainer, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            )
-        }
+        LogoServicio(cobro.nombre, logo, 30.dp)
         Spacer(GlanceModifier.width(8.dp))
         Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
@@ -488,6 +489,36 @@ private fun BotonRedondo(icono: Int, descripcion: String, accion: Action) {
             contentDescription = descripcion,
             colorFilter = ColorFilter.tint(colores.onSurface),
             modifier = GlanceModifier.size(16.dp)
+        )
+    }
+}
+
+/** Logo real del servicio (ya viene redondeado y con fondo blanco) o, si no hay, su inicial. */
+@Composable
+private fun LogoServicio(nombre: String, logo: Bitmap?, tam: Dp) {
+    if (logo != null) {
+        Image(
+            provider = ImageProvider(logo),
+            contentDescription = null,
+            modifier = GlanceModifier.size(tam)
+        )
+        return
+    }
+    val colores = GlanceTheme.colors
+    Box(
+        modifier = GlanceModifier
+            .size(tam)
+            .background(colores.primaryContainer)
+            .cornerRadius(tam / 4),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = nombre.trim().take(1).uppercase(),
+            style = TextStyle(
+                color = colores.onPrimaryContainer,
+                fontSize = if (tam < 24.dp) 10.sp else 13.sp,
+                fontWeight = FontWeight.Bold
+            )
         )
     }
 }
