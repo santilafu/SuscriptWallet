@@ -1,37 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Vista previa estática del widget en el selector del launcher (API 31+, W-02).
-     Mismo contenido que pinta Glance: gasto del mes y próximo cobro. -->
+     Mismo contenido que pinta Glance en 3×2: cabecera con icono, gasto del mes y próximos cobros
+     (el de mañana en ámbar, como en el widget real). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center_vertical"
     android:padding="14dp"
-    android:background="@drawable/widget_resumen_preview_bg">
+    android:background="@drawable/widget_resumen_preview_bg"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@null"
+            android:src="@drawable/widget_logo" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="@string/widget_monthly_label"
+            android:textColor="#5B21B6"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_widget_refresh"
+            android:tint="#5B21B6" />
+    </LinearLayout>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/widget_monthly_label"
+        android:text="73,97 €"
         android:textColor="#5B21B6"
-        android:textSize="12sp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="83,98 €"
-        tools:ignore="HardcodedText"
-        android:textColor="#5B21B6"
-        android:textSize="26sp"
+        android:textSize="22sp"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="Netflix · 12,99 €"
-        tools:ignore="HardcodedText"
+        android:layout_marginTop="8dp"
+        android:text="@string/widget_upcoming_title"
+        android:textColor="#5B21B6"
+        android:textSize="11sp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="Netflix · 12,99 € · Mañana"
+        android:textColor="#B45309"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Spotify · 10,99 € · En 3 días"
         android:textColor="#5B21B6"
         android:textSize="12sp" />
 </LinearLayout>

@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.subia.android.R
 import com.subia.android.ui.ServiceLogo
+import com.subia.android.ui.components.BotonAnadirWidget
+import com.subia.android.ui.components.WidgetVistaPrevia
 import com.subia.android.ui.components.formatearImporte
 import com.subia.android.ui.theme.GradientBrandDeepEnd
 import com.subia.android.ui.theme.GradientBrandDeepMid
@@ -100,18 +102,20 @@ private val serviciosGasto = listOf(
 )
 private val GASTO_EJEMPLO_MES = serviciosGasto.sumOf { it.precioMes }
 
-private const val PAGINAS = 3
+private const val PAGINAS = 4
 
 /** Curva ease-out marcada: arranca rápido y frena suave (la cifra "aterriza"). */
 private val EaseOutFuerte = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 
 /**
- * Onboarding de tres páginas que se muestra una sola vez tras el primer login (y desde
+ * Onboarding de cuatro páginas que se muestra una sola vez tras el primer login (y desde
  * Ajustes › "Ver el tutorial de nuevo"):
  *
  * 1. Valor: logos reales de servicios que ya se pagan, no iconos genéricos.
  * 2. Gasto: una tarjeta como la del Dashboard cuya cifra sube de 0 al ejemplo.
- * 3. Avisos: la notificación que recibirán y el permiso del sistema, pedido en contexto.
+ * 3. Widget: cómo se ve en la pantalla de inicio y un botón para añadirlo con un toque.
+ * 4. Avisos: la notificación que recibirán y el permiso del sistema, pedido en contexto
+ *    (siempre la última: su botón principal pide el permiso y termina el tutorial).
  *
  * Las animaciones respetan `ANIMATOR_DURATION_SCALE` (ajustes de accesibilidad / desarrollador):
  * con escala 0 los valores se fijan al instante.
@@ -176,6 +180,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     when (page) {
                         0 -> PaginaLogos(animar = animar)
                         1 -> PaginaGasto(activa = pagerState.currentPage == 1, animar = animar)
+                        2 -> PaginaWidget()
                         else -> PaginaAvisos()
                     }
                     Spacer(Modifier.height(36.dp))
@@ -230,12 +235,14 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 private fun tituloDePagina(page: Int) = when (page) {
     0 -> R.string.onb1_title
     1 -> R.string.onb2_title
+    2 -> R.string.onb_widget_title
     else -> R.string.onb3_title
 }
 
 private fun descripcionDePagina(page: Int) = when (page) {
     0 -> R.string.onb1_desc
     1 -> R.string.onb2_desc
+    2 -> R.string.onb_widget_desc
     else -> R.string.onb3_desc
 }
 
@@ -343,7 +350,20 @@ private fun PaginaGasto(activa: Boolean, animar: Boolean) {
     }
 }
 
-/** Página 3: la notificación tal y como la verán, en lugar de un icono de campana. */
+/**
+ * Página 3: el widget tal y como quedará en la pantalla de inicio y el botón para añadirlo.
+ * Añadirlo es opcional: "Siguiente" sigue adelante igual.
+ */
+@Composable
+private fun PaginaWidget() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        WidgetVistaPrevia()
+        Spacer(Modifier.height(16.dp))
+        BotonAnadirWidget()
+    }
+}
+
+/** Página 4: la notificación tal y como la verán, en lugar de un icono de campana. */
 @Composable
 private fun PaginaAvisos() {
     // Mismos textos que la notificación real (NotificadorAvisos): cobro dentro de 3 días.

@@ -273,6 +273,25 @@
         <item quantity="many">+%d cobranças esta semana</item>
         <item quantity="other">+%d cobranças esta semana</item>
     </plurals>
+    <string name="widget_upcoming_title">Próximas cobranças</string>
+    <string name="widget_no_charges_upcoming">Sem cobranças nas próximas 2 semanas</string>
+    <plurals name="widget_more_upcoming">
+        <item quantity="one">+%d cobrança</item>
+        <item quantity="many">+%d cobranças</item>
+        <item quantity="other">+%d cobranças</item>
+    </plurals>
+    <string name="widget_refresh">Atualizar</string>
+    <string name="onb_widget_title">As suas cobranças, sem abrir a app</string>
+    <string name="onb_widget_desc">Adicione o widget ao ecrã principal para ver o gasto do mês e as próximas cobranças num relance. O que é cobrado hoje ou amanhã aparece em destaque.</string>
+    <string name="widget_add_action">Adicionar ao ecrã principal</string>
+    <string name="widget_add_confirm">Confirme no aviso do sistema</string>
+    <string name="widget_added">Já está no seu ecrã principal</string>
+    <string name="widget_manual_steps">Mantenha premido um espaço vazio do ecrã principal, toque em Widgets e procure SuscriptWallet.</string>
+    <string name="settings_widget_section">Ecrã principal</string>
+    <string name="settings_widget_title">Widget do SuscriptWallet</string>
+    <string name="settings_widget_desc_off">Gasto do mês e próximas cobranças sem abrir a app</string>
+    <string name="settings_widget_desc_on">Adicionado. Estique-o para ver a lista de cobranças</string>
+    <string name="widget_dialog_tip">Estique-o para cima para ver a lista das próximas cobranças. Toque numa cobrança para a abrir e na seta para atualizar.</string>
     <!-- Identificação pelo Gmail -->
     <string name="gmail_detect_section">Identificação automática</string>
     <string name="gmail_detect_desc">Encontra as suas assinaturas lendo o seu Gmail, sem escrever nada à mão.</string>

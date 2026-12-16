@@ -262,6 +262,24 @@
         <item quantity="one">+%d more charge this week</item>
         <item quantity="other">+%d more charges this week</item>
     </plurals>
+    <string name="widget_upcoming_title">Upcoming charges</string>
+    <string name="widget_no_charges_upcoming">No charges in the next 2 weeks</string>
+    <plurals name="widget_more_upcoming">
+        <item quantity="one">+%d more charge</item>
+        <item quantity="other">+%d more charges</item>
+    </plurals>
+    <string name="widget_refresh">Refresh</string>
+    <string name="onb_widget_title">Your charges, without opening the app</string>
+    <string name="onb_widget_desc">Add the widget to your home screen to see this month\'s spend and upcoming charges at a glance. Anything due today or tomorrow is highlighted.</string>
+    <string name="widget_add_action">Add to home screen</string>
+    <string name="widget_add_confirm">Confirm in the system prompt</string>
+    <string name="widget_added">It\'s on your home screen</string>
+    <string name="widget_manual_steps">Long-press an empty spot on your home screen, tap Widgets and look for SuscriptWallet.</string>
+    <string name="settings_widget_section">Home screen</string>
+    <string name="settings_widget_title">SuscriptWallet widget</string>
+    <string name="settings_widget_desc_off">This month\'s spend and upcoming charges without opening the app</string>
+    <string name="settings_widget_desc_on">Added. Stretch it to see the list of charges</string>
+    <string name="widget_dialog_tip">Stretch it upwards to see the list of upcoming charges. Tap a charge to open it and the arrow to refresh.</string>
     <!-- Gmail detection -->
     <string name="gmail_detect_section">Automatic detection</string>
     <string name="gmail_detect_desc">Detect your subscriptions by reading your Gmail — no typing.</string>

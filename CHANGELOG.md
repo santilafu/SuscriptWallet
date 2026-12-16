@@ -7,6 +7,20 @@ Todas las versiones siguen [Semantic Versioning](https://semver.org/lang/es/):
 
 ---
 
+## [2.20.0] — 2026-12-16
+
+### Mobile (Android)
+
+#### Added
+- **Widget que se adapta al tamaño** (`SizeMode.Responsive`): en 3×1 sigue mostrando el total del mes y el próximo cobro; desde 3×2 añade la lista de próximos cobros (3 filas, o hasta 6 si es más alto) con nombre, importe y "Hoy/Mañana/En N días". Ahora se añade en 3×2 por defecto.
+- **Aviso en ámbar** para lo que se cobra hoy o mañana, en el widget compacto y en la lista.
+- **Widget interactivo**: icono de la app en la cabecera, botón de actualizar (recalcula con la caché sin abrir la app) y cada cobro abre su ficha (mismo extra que los avisos).
+- **Página del widget en el tutorial** (ahora 4 páginas): vista previa y botón "Añadir a la pantalla de inicio" (`requestPinAppWidget`), con los pasos a mano si el launcher no lo admite.
+- **Ajustes › Pantalla de inicio**: explica el widget, dice si ya está añadido y permite añadirlo con un toque.
+- Vista previa del selector de widgets actualizada al nuevo diseño.
+
+---
+
 ## [2.12.0] — 2026-04-11
 
 ### Mobile (Android)

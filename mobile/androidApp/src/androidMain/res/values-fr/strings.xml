@@ -270,6 +270,25 @@
         <item quantity="many">+%d autres prélèvements cette semaine</item>
         <item quantity="other">+%d autres prélèvements cette semaine</item>
     </plurals>
+    <string name="widget_upcoming_title">Prochains prélèvements</string>
+    <string name="widget_no_charges_upcoming">Aucun prélèvement dans les 2 prochaines semaines</string>
+    <plurals name="widget_more_upcoming">
+        <item quantity="one">+%d autre prélèvement</item>
+        <item quantity="many">+%d autres prélèvements</item>
+        <item quantity="other">+%d autres prélèvements</item>
+    </plurals>
+    <string name="widget_refresh">Actualiser</string>
+    <string name="onb_widget_title">Vos prélèvements, sans ouvrir l\'app</string>
+    <string name="onb_widget_desc">Ajoutez le widget à votre écran d\'accueil pour voir la dépense du mois et les prochains prélèvements d\'un coup d\'œil. Ce qui tombe aujourd\'hui ou demain est mis en évidence.</string>
+    <string name="widget_add_action">Ajouter à l\'écran d\'accueil</string>
+    <string name="widget_add_confirm">Confirmez dans la fenêtre du système</string>
+    <string name="widget_added">Il est sur votre écran d\'accueil</string>
+    <string name="widget_manual_steps">Appuyez longuement sur un espace vide de l\'écran d\'accueil, touchez Widgets et cherchez SuscriptWallet.</string>
+    <string name="settings_widget_section">Écran d\'accueil</string>
+    <string name="settings_widget_title">Widget SuscriptWallet</string>
+    <string name="settings_widget_desc_off">Dépense du mois et prochains prélèvements sans ouvrir l\'app</string>
+    <string name="settings_widget_desc_on">Ajouté. Agrandissez-le pour voir la liste des prélèvements</string>
+    <string name="widget_dialog_tip">Agrandissez-le vers le haut pour voir la liste des prochains prélèvements. Touchez un prélèvement pour l\'ouvrir et la flèche pour actualiser.</string>
     <!-- Détection Gmail -->
     <string name="gmail_detect_section">Détection automatique</string>
     <string name="gmail_detect_desc">Détectez vos abonnements en lisant votre Gmail, sans rien saisir.</string>

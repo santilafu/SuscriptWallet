@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationsOff
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -80,7 +81,10 @@ import com.subia.android.BuildConfig
 import com.subia.android.util.Funciones
 import com.subia.android.util.IdiomaApp
 import com.subia.android.R
+import com.subia.android.ui.components.BotonAnadirWidget
+import com.subia.android.ui.components.WidgetVistaPrevia
 import com.subia.android.ui.theme.ThemeState
+import com.subia.android.util.WidgetAnclaje
 import com.subia.android.util.NotificacionesPermiso
 import com.subia.android.util.openCustomTab
 import com.subia.android.util.toCsv
@@ -126,6 +130,7 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var mostrarDialogoLogout by remember { mutableStateOf(false) }
+    var mostrarDialogoWidget by remember { mutableStateOf(false) }
 
     var selectedDays by remember {
         mutableIntStateOf(prefs.getInt(KEY_NOTIFICATION_DAYS_BEFORE, DEFAULT_NOTIFICATION_DAYS_BEFORE))
@@ -133,8 +138,11 @@ fun SettingsScreen(
 
     // Estado real de los avisos (permiso + canal): se relee al volver de los ajustes del sistema.
     var avisosActivados by remember { mutableStateOf(NotificacionesPermiso.estanActivadas(context)) }
+    // Widget en la pantalla de inicio: se relee al volver (el diálogo del launcher no avisa).
+    var widgetAnadido by remember { mutableStateOf(WidgetAnclaje.estaAnadido(context)) }
     LifecycleResumeEffect(Unit) {
         avisosActivados = NotificacionesPermiso.estanActivadas(context)
+        widgetAnadido = WidgetAnclaje.estaAnadido(context)
         onPauseOrDispose { }
     }
     val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
@@ -355,6 +363,18 @@ fun SettingsScreen(
             }
             SeparadorSeccion()
 
+            // ── Pantalla de inicio (widget) ───────────────────────────
+            SeccionTitulo(stringResource(R.string.settings_widget_section))
+            FilaNavegacion(
+                icon = Icons.Outlined.Widgets,
+                titulo = stringResource(R.string.settings_widget_title),
+                descripcion = stringResource(
+                    if (widgetAnadido) R.string.settings_widget_desc_on else R.string.settings_widget_desc_off
+                ),
+                onClick = { mostrarDialogoWidget = true }
+            )
+            SeparadorSeccion()
+
             // ── Ayuda ─────────────────────────────────────────────────
             SeccionTitulo(stringResource(R.string.help_section))
             FilaNavegacion(
@@ -394,6 +414,29 @@ fun SettingsScreen(
                 )
             }
         }
+    }
+
+    if (mostrarDialogoWidget) {
+        AlertDialog(
+            onDismissRequest = { mostrarDialogoWidget = false },
+            icon = { Icon(Icons.Outlined.Widgets, contentDescription = null) },
+            title = { Text(stringResource(R.string.settings_widget_title)) },
+            text = {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    WidgetVistaPrevia()
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.widget_dialog_tip),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    BotonAnadirWidget()
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { mostrarDialogoWidget = false }) { Text(stringResource(R.string.accept)) }
+            }
+        )
     }
 
     if (mostrarDialogoLogout) {
