@@ -134,7 +134,7 @@ private fun CabeceraEjemplo() {
         Image(
             painter = painterResource(R.drawable.widget_logo),
             contentDescription = null,
-            modifier = Modifier.size(20.dp).clip(RoundedCornerShape(5.dp))
+            modifier = Modifier.size(28.dp).clip(RoundedCornerShape(6.dp))
         )
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
@@ -142,7 +142,7 @@ private fun CabeceraEjemplo() {
                 text = stringResource(R.string.app_name),
                 color = colores.onSurface,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.Bold
             )
             Text(
                 text = stringResource(R.string.widget_left_this_month),

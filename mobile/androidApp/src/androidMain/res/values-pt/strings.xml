@@ -272,6 +272,7 @@
         <item quantity="other">+%d cobranças</item>
     </plurals>
     <string name="widget_left_this_month">Por pagar este mês</string>
+    <string name="widget_left_in_month">Por pagar em %1$s</string>
     <string name="widget_of_total">de %1$s</string>
     <string name="widget_tab_week">7 dias</string>
     <string name="widget_tab_month">Este mês</string>

@@ -253,7 +253,7 @@ private fun ContenidoWidget(context: Context, datos: DatosWidget?, vistaMes: Boo
 private fun VistaCompacta(context: Context, datos: DatosWidget?) {
     val colores = GlanceTheme.colors
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        LogoApp(context, 16.dp)
+        LogoApp(context, 20.dp)
         Spacer(GlanceModifier.width(6.dp))
         Text(
             text = context.getString(R.string.widget_left_this_month),
@@ -355,21 +355,25 @@ private fun VistaCompleta(context: Context, datos: DatosWidget?, vistaMes: Boole
     }
 }
 
-/** Logo + nombre del mes + botones redondos "+" (nueva suscripción) y actualizar. */
+/**
+ * Marca bien visible: logo de SuscriptWallet a 28 dp + nombre de la app y "Por pagar en
+ * diciembre"; a la derecha, botones redondos "+" (nueva suscripción) y actualizar.
+ */
 @Composable
 private fun Cabecera(context: Context, datos: DatosWidget?) {
     val colores = GlanceTheme.colors
     Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        LogoApp(context, 20.dp)
+        LogoApp(context, 28.dp)
         Spacer(GlanceModifier.width(8.dp))
         Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
-                text = datos?.let { nombreDelMes(context, it.hoy) } ?: context.getString(R.string.app_name),
-                style = TextStyle(color = colores.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                text = context.getString(R.string.app_name),
+                style = TextStyle(color = colores.onSurface, fontSize = 13.sp, fontWeight = FontWeight.Bold),
                 maxLines = 1
             )
             Text(
-                text = context.getString(R.string.widget_left_this_month),
+                text = datos?.let { context.getString(R.string.widget_left_in_month, nombreDelMes(context, it.hoy)) }
+                    ?: context.getString(R.string.widget_left_this_month),
                 style = TextStyle(color = colores.onSurfaceVariant, fontSize = 10.sp),
                 maxLines = 1
             )
@@ -528,7 +532,7 @@ private fun LogoApp(context: Context, tam: Dp) {
     Image(
         provider = ImageProvider(R.drawable.widget_logo),
         contentDescription = context.getString(R.string.app_name),
-        modifier = GlanceModifier.size(tam).cornerRadius(tam / 4)
+        modifier = GlanceModifier.size(tam).cornerRadius(tam * 2 / 9)
     )
 }
 
@@ -563,11 +567,10 @@ private fun intentAbrirSuscripcion(context: Context, suscripcionId: Long): Inten
 private fun intentNuevaSuscripcion(context: Context): Intent =
     intentBase(context, "nueva").putExtra(MainActivity.EXTRA_NUEVA_SUSCRIPCION, true)
 
-/** "Diciembre" en el idioma de la app (las mayúsculas de "diciembre" no las pone el sistema). */
+/** Nombre del mes en el idioma de la app, tal y como va en mitad de frase ("diciembre", "December"). */
 private fun nombreDelMes(context: Context, hoy: LocalDate): String {
     val locale = context.resources.configuration.locales[0]
     return hoy.month.getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, locale)
-        .replaceFirstChar { it.titlecase(locale) }
 }
 
 /** "Hoy", "Mañana", "En 3 días" fuera de Compose (recursos del contexto). */

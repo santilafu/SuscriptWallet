@@ -269,6 +269,7 @@
         <item quantity="other">+%d autres prélèvements</item>
     </plurals>
     <string name="widget_left_this_month">Reste à payer ce mois</string>
+    <string name="widget_left_in_month">Reste à payer en %1$s</string>
     <string name="widget_of_total">sur %1$s</string>
     <string name="widget_tab_week">7 jours</string>
     <string name="widget_tab_month">Ce mois</string>

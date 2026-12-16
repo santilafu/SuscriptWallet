@@ -261,6 +261,7 @@
         <item quantity="other">+%d more charges</item>
     </plurals>
     <string name="widget_left_this_month">Left to pay this month</string>
+    <string name="widget_left_in_month">Left to pay in %1$s</string>
     <string name="widget_of_total">of %1$s</string>
     <string name="widget_tab_week">7 days</string>
     <string name="widget_tab_month">This month</string>
