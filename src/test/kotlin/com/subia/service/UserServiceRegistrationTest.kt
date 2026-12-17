@@ -38,7 +38,7 @@ class UserServiceRegistrationTest {
         emailService = mockk(relaxed = true)
         userService = UserService(
             userRepository, passwordResetTokenRepository, subscriptionRepository, refreshTokenRepository,
-            securityEventRepository, mockk(relaxed = true), mockk(relaxed = true), emailService,
+            securityEventRepository, mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true), emailService,
             mockk(relaxed = true), mockk(relaxed = true)
         )
     }

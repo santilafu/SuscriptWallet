@@ -14,6 +14,7 @@ import com.subia.repository.RefreshTokenRepository
 import com.subia.repository.SecurityEventRepository
 import com.subia.repository.SubscriptionRepository
 import com.subia.repository.UserRepository
+import com.subia.repository.VencimientoRepository
 import com.subia.repository.findByEmailAnyCase
 import org.slf4j.LoggerFactory
 import org.springframework.security.authentication.DisabledException
@@ -38,6 +39,7 @@ class UserService(
     private val securityEventRepository: SecurityEventRepository,
     private val gmailScanResultRepository: GmailScanResultRepository,
     private val gmailScanTicketRepository: GmailScanTicketRepository,
+    private val vencimientoRepository: VencimientoRepository,
     private val emailService: EmailService,
     /** Sesiones web (Spring Session JDBC), para cerrarlas al restablecer o borrar (ronda 6). */
     private val sessionRegistry: SessionRegistry,
@@ -340,6 +342,8 @@ class UserService(
         // Eliminar refresh tokens por email
         val refreshTokens = refreshTokenRepository.findByEmail(user.email)
         refreshTokenRepository.deleteAll(refreshTokens)
+        // Vencimientos antes que suscripciones: pueden apuntar a ellas (subscription_id)
+        vencimientoRepository.deleteByUserId(userId)
         // Eliminar suscripciones
         subscriptionRepository.deleteByUserId(userId)
         // Eliminar password reset tokens

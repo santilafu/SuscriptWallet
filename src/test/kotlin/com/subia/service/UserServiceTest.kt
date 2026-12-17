@@ -34,6 +34,7 @@ class UserServiceTest {
     private lateinit var securityEventRepository: com.subia.repository.SecurityEventRepository
     private lateinit var gmailScanResultRepository: com.subia.repository.GmailScanResultRepository
     private lateinit var gmailScanTicketRepository: com.subia.repository.GmailScanTicketRepository
+    private lateinit var vencimientoRepository: com.subia.repository.VencimientoRepository
 
     @BeforeEach
     fun setUp() {
@@ -44,10 +45,11 @@ class UserServiceTest {
         securityEventRepository = mockk(relaxed = true)
         gmailScanResultRepository = mockk(relaxed = true)
         gmailScanTicketRepository = mockk(relaxed = true)
+        vencimientoRepository = mockk(relaxed = true)
         emailService = mockk(relaxed = true)
         userService = UserService(
             userRepository, passwordResetTokenRepository, subscriptionRepository, refreshTokenRepository,
-            securityEventRepository, gmailScanResultRepository, gmailScanTicketRepository, emailService,
+            securityEventRepository, gmailScanResultRepository, gmailScanTicketRepository, vencimientoRepository, emailService,
             mockk(relaxed = true), mockk(relaxed = true)
         )
     }
@@ -63,6 +65,20 @@ class UserServiceTest {
         verify(exactly = 1) { gmailScanResultRepository.deleteByUserId(1L) }
         verify(exactly = 1) { gmailScanTicketRepository.deleteByUserId(1L) }
         verify(exactly = 1) { userRepository.deleteById(1L) }
+    }
+
+    @Test
+    fun `deleteAccount borra los vencimientos antes que las suscripciones a las que apuntan`() {
+        every { userRepository.findById(1L) } returns java.util.Optional.of(baseUser())
+        every { userRepository.deleteById(1L) } returns Unit
+        every { passwordResetTokenRepository.deleteByUserId(1L) } returns Unit
+
+        userService.deleteAccount(1L)
+
+        io.mockk.verifyOrder {
+            vencimientoRepository.deleteByUserId(1L)
+            subscriptionRepository.deleteByUserId(1L)
+        }
     }
 
     /**
