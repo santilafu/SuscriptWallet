@@ -6,13 +6,19 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.subia.shared.cache.CacheRepository
 import com.subia.shared.model.Subscription
+import com.subia.shared.model.Vencimiento
 import com.subia.shared.model.avisosPendientes
+import com.subia.shared.model.avisosVencimientos
 import com.subia.shared.model.esHoraDeSilencio
 import com.subia.shared.model.purgarAvisosAntiguos
 import com.subia.shared.repository.AuthRepository
 import com.subia.shared.repository.SubscriptionRepository
+import com.subia.shared.repository.VencimientoRepository
+import com.subia.shared.viewmodel.CLAVE_CACHE_VENCIMIENTOS
 import com.subia.android.util.IdiomaApp
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
@@ -53,9 +59,15 @@ class RenovacionWorker(
         }
 
         val refrescar = inputData.getBoolean(KEY_REFRESCAR_RED, true)
-        val subs = (if (refrescar) refrescarDesdeRed() else null)
-            ?: CacheAvisos.leerSuscripciones(contexto)
-            ?: return Result.success()
+        // Suscripciones y vencimientos a la vez: cada petición con su timeout, sin sumar esperas.
+        val (subsRed, vencRed) = if (refrescar) coroutineScope {
+            val s = async { refrescarDesdeRed() }
+            val v = async { refrescarVencimientos() }
+            s.await() to v.await()
+        } else null to null
+        val subs = subsRed ?: CacheAvisos.leerSuscripciones(contexto)
+        val vencimientos = vencRed ?: CacheAvisos.leerVencimientos(contexto)
+        if (subs == null && vencimientos == null) return Result.success()
 
         // Después del refresco: si el servidor rechazó la sesión, ApiClient ya borró los tokens.
         if (!haySesion()) return Result.success()
@@ -64,12 +76,17 @@ class RenovacionWorker(
         // La diaria, la inmediata y la aplazada pueden ejecutarse a la vez: sin exclusión, las
         // dos leían el registro antes de que la otra lo guardase y el aviso salía duplicado.
         candado.withLock {
-            // Un aviso de una suscripción ya borrada (aquí o en la web) abriría un detalle vacío.
-            NotificadorAvisos.retirarAvisosHuerfanos(contexto, subs)
-            val registro = purgarAvisosAntiguos(RegistroAvisos.leer(contexto), hoy)
-            val avisos = avisosPendientes(subs, hoy, CacheAvisos.umbralDias(contexto), registro)
-            val mostrados = NotificadorAvisos.mostrar(contexto, avisos)
-            RegistroAvisos.guardar(contexto, registro + mostrados)
+            var registro = purgarAvisosAntiguos(RegistroAvisos.leer(contexto), hoy)
+            if (subs != null) {
+                // Un aviso de una suscripción ya borrada (aquí o en la web) abriría un detalle vacío.
+                NotificadorAvisos.retirarAvisosHuerfanos(contexto, subs)
+                val avisos = avisosPendientes(subs, hoy, CacheAvisos.umbralDias(contexto), registro)
+                registro = registro + NotificadorAvisos.mostrar(contexto, avisos)
+            }
+            if (vencimientos != null) {
+                registro = registro + NotificadorAvisos.mostrarVencimientos(contexto, avisosVencimientos(vencimientos, hoy, registro))
+            }
+            RegistroAvisos.guardar(contexto, registro)
         }
         return Result.success()
     }
@@ -89,6 +106,21 @@ class RenovacionWorker(
         throw e
     } catch (e: Exception) {
         Log.w(TAG_LOG, "No se pudo refrescar la lista; se usa la caché", e)
+        null
+    }
+
+    /** Como [refrescarDesdeRed], para los vencimientos (caché "vencimientos"). */
+    private suspend fun refrescarVencimientos(): List<Vencimiento>? = try {
+        withTimeoutOrNull(TIMEOUT_RED_MS) { get<VencimientoRepository>().getAll().getOrNull() }
+            ?.also { lista ->
+                val cache = get<CacheRepository>()
+                cache.saveString(CLAVE_CACHE_VENCIMIENTOS, CacheAvisos.codificarVencimientos(lista))
+                cache.saveTimestamp(CLAVE_CACHE_VENCIMIENTOS)
+            }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w(TAG_LOG, "No se pudieron refrescar los vencimientos; se usa la caché", e)
         null
     }
 

@@ -3,6 +3,8 @@ package com.subia.android.worker
 import android.content.Context
 import androidx.core.content.edit
 import com.subia.shared.model.Subscription
+import com.subia.shared.model.Vencimiento
+import com.subia.shared.viewmodel.CLAVE_CACHE_VENCIMIENTOS
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -49,6 +51,14 @@ internal object CacheAvisos {
     }
 
     fun codificar(subs: List<Subscription>): String = json.encodeToString(subs)
+
+    /** Lista de vencimientos que guarda la pestaña Vencimientos, o `null` si no hay ninguna legible. */
+    fun leerVencimientos(context: Context): List<Vencimiento>? =
+        context.getSharedPreferences(PREFS_CACHE, Context.MODE_PRIVATE).getString(CLAVE_CACHE_VENCIMIENTOS, null)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { runCatching { json.decodeFromString<List<Vencimiento>>(it) }.getOrNull() }
+
+    fun codificarVencimientos(lista: List<Vencimiento>): String = json.encodeToString(lista)
 }
 
 /**

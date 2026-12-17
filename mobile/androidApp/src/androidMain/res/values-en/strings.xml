@@ -442,4 +442,86 @@
     <string name="google_error_unknown">Could not sign in with Google. Please try again</string>
     <string name="subscription_not_found_title">This subscription no longer exists</string>
     <string name="subscription_not_found_desc">It may have been deleted on another device or on the web.</string>
+
+    <!-- Vencimientos (ITV, DNI, seguros, garantías...) -->
+    <string name="nav_due_dates">Due dates</string>
+    <string name="venc_empty_title">Never miss a date again</string>
+    <string name="venc_empty_subtitle">Car inspection, ID card, insurance, warranties… we remind you before they expire.</string>
+    <string name="venc_add_first">Add your first one</string>
+    <string name="venc_catalog_title">What do you want to remember?</string>
+    <string name="venc_due_today">Due today</string>
+    <string name="venc_status_overdue">Overdue</string>
+    <string name="venc_status_soon">Coming up</string>
+    <string name="venc_status_ok">Up to date</string>
+    <string name="venc_mark_done">Mark as done</string>
+    <string name="venc_done_question">When did you do it?</string>
+    <string name="venc_new_expiry">New expiry date</string>
+    <string name="venc_name_label">Name</string>
+    <string name="venc_name_hint">Do not enter the plate or document number</string>
+    <string name="venc_next_itv">Next inspection date</string>
+    <string name="venc_registration_date">Or registration date</string>
+    <string name="venc_expiry_date">Expiry date</string>
+    <string name="venc_renewal_date">Renewal date</string>
+    <string name="venc_yearly_amount">Yearly amount (€)</string>
+    <string name="venc_amount">Amount (€)</string>
+    <string name="venc_amount_creates_expense">With an amount, it is also added as a yearly expense</string>
+    <string name="venc_charge_month">Payment month</string>
+    <string name="venc_product">Product</string>
+    <string name="venc_purchase_date">Purchase date</string>
+    <string name="venc_warranty_end">Warranty ends</string>
+    <string name="venc_last_service">Last service</string>
+    <string name="venc_every">Every</string>
+    <string name="venc_date">Date</string>
+    <string name="venc_repeat">Repeat</string>
+    <string name="venc_repeat_no">No</string>
+    <string name="venc_repeat_monthly">Monthly</string>
+    <string name="venc_repeat_yearly">Yearly</string>
+    <string name="venc_repeat_years">Every X years</string>
+    <string name="venc_years_count">Number of years</string>
+    <string name="venc_notice_days">Remind me (days before)</string>
+    <string name="venc_note">Note (optional)</string>
+    <string name="venc_delete_title">Delete “%1$s”?</string>
+    <string name="venc_delete_with_expense">It has a linked yearly expense. Delete the yearly expense too?</string>
+    <string name="venc_delete_both">Delete both</string>
+    <string name="venc_delete_only">Only the due date</string>
+    <string name="venc_suggest_title">Add %1$s too?</string>
+    <string name="venc_suggest_later">Not now</string>
+    <string name="venc_error_load">Error loading due dates</string>
+    <string name="venc_error_save">The change could not be saved</string>
+    <string name="venc_tpl_ITV_COCHE">Car inspection</string>
+    <string name="venc_tpl_ITV_MOTO">Motorbike inspection</string>
+    <string name="venc_tpl_DNI">ID card</string>
+    <string name="venc_tpl_CARNE">Driving licence</string>
+    <string name="venc_tpl_SEGURO_COCHE">Car insurance</string>
+    <string name="venc_tpl_SEGURO_MOTO">Motorbike insurance</string>
+    <string name="venc_tpl_SEGURO_CASA">Home insurance</string>
+    <string name="venc_tpl_SEGURO_VIDA">Life insurance</string>
+    <string name="venc_tpl_SEGURO_OTRO">Other insurance</string>
+    <string name="venc_tpl_IBI">Property tax</string>
+    <string name="venc_tpl_IMPUESTO_CIRCULACION">Vehicle tax</string>
+    <string name="venc_tpl_GARANTIA">Warranty</string>
+    <string name="venc_tpl_REVISION_CALDERA">Boiler service</string>
+    <string name="venc_tpl_REVISION_AIRE">Air conditioning service</string>
+    <string name="venc_tpl_OTRO">Other</string>
+    <string name="notif_venc_today">%1$s is due today</string>
+    <plurals name="venc_due_in_days">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <plurals name="venc_overdue_days">
+        <item quantity="one">Overdue by %d day</item>
+        <item quantity="other">Overdue by %d days</item>
+    </plurals>
+    <plurals name="venc_years">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="notif_venc_in_days">
+        <item quantity="one">%1$s is due in %2$d day</item>
+        <item quantity="other">%1$s is due in %2$d days</item>
+    </plurals>
+    <plurals name="notif_venc_overdue">
+        <item quantity="one">%1$s was due %2$d day ago</item>
+        <item quantity="other">%1$s was due %2$d days ago</item>
+    </plurals>
 </resources>

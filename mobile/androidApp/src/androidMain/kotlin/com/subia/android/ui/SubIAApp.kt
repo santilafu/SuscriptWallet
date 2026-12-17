@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CreditCard
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,6 +63,7 @@ import com.subia.android.navigation.SettingsRoute
 import com.subia.android.navigation.SuscripcionDetalleRoute
 import com.subia.android.navigation.SuscripcionFormRoute
 import com.subia.android.navigation.SuscripcionesRoute
+import com.subia.android.navigation.VencimientosRoute
 import com.subia.android.navigation.ruta
 import com.subia.android.ui.screens.CatalogoScreen
 import com.subia.android.ui.screens.CategoriasScreen
@@ -74,6 +76,7 @@ import com.subia.android.ui.screens.SettingsScreen
 import com.subia.android.ui.screens.SuscripcionDetalleScreen
 import com.subia.android.ui.screens.SuscripcionFormScreen
 import com.subia.android.ui.screens.SuscripcionesScreen
+import com.subia.android.ui.screens.VencimientosScreen
 import com.subia.android.util.OnboardingPrefs
 import com.subia.android.worker.ProgramadorAvisos
 import com.subia.shared.viewmodel.AuthViewModel
@@ -92,13 +95,14 @@ private const val ESCALA_MAXIMA_ETIQUETA_NAV = 1.3f
 private const val KEY_GMAIL_ADDED = "gmail_added"
 
 /**
- * Tres pestañas: Inicio · Suscripciones · Catálogo. Categorías vive en Ajustes (es una lista
- * de gestión, no un destino de uso diario) y Ajustes se abre desde la TopAppBar.
+ * Cuatro pestañas: Inicio · Suscripciones · Catálogo · Vencimientos. Categorías vive en Ajustes
+ * (es una lista de gestión, no un destino de uso diario) y Ajustes se abre desde la TopAppBar.
  */
 private val bottomNavItems = listOf(
     NavItem(DashboardRoute, Icons.Default.Home, R.string.nav_home),
     NavItem(SuscripcionesRoute, Icons.Default.CreditCard, R.string.nav_subscriptions),
-    NavItem(CatalogoRoute, Icons.Default.Apps, R.string.nav_catalog)
+    NavItem(CatalogoRoute, Icons.Default.Apps, R.string.nav_catalog),
+    NavItem(VencimientosRoute, Icons.Default.Event, R.string.nav_due_dates)
 )
 
 /** Composable raíz: gestiona NavHost, barra superior con el título de la sección y barra inferior. */
@@ -111,7 +115,9 @@ fun SubIAApp(
     gmailReturnStatus: String? = null,
     onGmailReturnConsumed: () -> Unit = {},
     suscripcionDesdeAviso: Long? = null,
-    onSuscripcionDesdeAvisoConsumida: () -> Unit = {}
+    onSuscripcionDesdeAvisoConsumida: () -> Unit = {},
+    vencimientosDesdeAviso: Boolean = false,
+    onVencimientosDesdeAvisoConsumido: () -> Unit = {}
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
@@ -136,6 +142,7 @@ fun SubIAApp(
     val ambito = rememberCoroutineScope()
     val cerrarSesion: () -> Unit = {
         onSuscripcionDesdeAvisoConsumida()
+        onVencimientosDesdeAvisoConsumido()
         authViewModel.logout(trasBorrarSesion = {
             ProgramadorAvisos.alCerrarSesion(contextoApp)
             // La caché ya está vacía: el widget deja de mostrar el gasto y los cobros de la
@@ -152,6 +159,17 @@ fun SubIAApp(
         navController.currentBackStackEntryFlow.first { !it.destination.hasRoute(LoginRoute::class) }
         navController.navigate(SuscripcionDetalleRoute(id)) { launchSingleTop = true }
         onSuscripcionDesdeAvisoConsumida()
+    }
+
+    // Toque en un aviso de vencimiento: abre la pestaña Vencimientos (igual que el de cobro).
+    LaunchedEffect(vencimientosDesdeAviso, isLoggedIn) {
+        if (!vencimientosDesdeAviso || !isLoggedIn) return@LaunchedEffect
+        navController.currentBackStackEntryFlow.first { !it.destination.hasRoute(LoginRoute::class) }
+        navController.navigate(VencimientosRoute) {
+            launchSingleTop = true
+            popUpTo(DashboardRoute) { saveState = true }
+        }
+        onVencimientosDesdeAvisoConsumido()
     }
 
     // Vuelta del consentimiento de Gmail (subia://gmail/done) cuando la pantalla de detección
@@ -384,6 +402,9 @@ fun SubIAApp(
                     },
                     onBack = { navController.popBackStack() }
                 )
+            }
+            composable<VencimientosRoute> {
+                VencimientosScreen(onSesionExpirada = cerrarSesion)
             }
             composable<CatalogoRoute> {
                 CatalogoScreen(

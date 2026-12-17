@@ -18,6 +18,7 @@ import com.subia.android.ui.theme.Violet600
 import com.subia.android.util.NotificacionesPermiso
 import com.subia.shared.model.cuentaEnTotales
 import com.subia.shared.model.AvisoRenovacion
+import com.subia.shared.model.AvisoVencimiento
 import com.subia.shared.model.Subscription
 import com.subia.shared.model.TipoAviso
 import com.subia.shared.model.idNotificacion
@@ -50,6 +51,9 @@ object NotificadorAvisos {
     private const val GRUPO = "com.subia.android.AVISOS"
     private const val TAG_COBRO = "cobro"
     private const val TAG_PRUEBA = "prueba"
+    private const val TAG_VENCIMIENTO = "vencimiento"
+    /** requestCode propio: con el 0 del resumen, FLAG_UPDATE_CURRENT les cambiaría el extra a ambos. */
+    private const val REQUEST_VENCIMIENTOS = Int.MAX_VALUE
     private const val TAG_RESUMEN = "resumen"
     private const val TAG_TEST = "test"
     private const val ID_RESUMEN = 1
@@ -100,6 +104,53 @@ object NotificadorAvisos {
             val ok = runCatching {
                 manager.notify(tag, idNotificacion(aviso.suscripcion.id), construir(context, aviso, enGrupo = true))
             }.isSuccess
+            if (ok) mostrados += aviso.clave
+        }
+        actualizarResumen(context)
+        return mostrados
+    }
+
+    /**
+     * Publica los avisos de vencimientos (mismo canal, grupo y registro que los de cobro) y
+     * devuelve las claves de los mostrados. Al tocarlos se abre la pestaña Vencimientos.
+     */
+    @SuppressLint("MissingPermission") // comprobado en puedePublicar
+    fun mostrarVencimientos(context: Context, avisos: List<AvisoVencimiento>): Set<String> {
+        if (avisos.isEmpty() || !puedePublicar(context)) return emptySet()
+        crearCanal(context)
+        val res = context.resources
+        val locale = res.configuration.locales[0] ?: Locale.getDefault()
+        val intent = PendingIntent.getActivity(
+            context, REQUEST_VENCIMIENTOS,
+            Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(MainActivity.EXTRA_ABRIR_VENCIMIENTOS, true)
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val manager = NotificationManagerCompat.from(context)
+        val mostrados = mutableSetOf<String>()
+        for (aviso in avisos) {
+            val nombre = aviso.vencimiento.nombre
+            val titulo = when {
+                aviso.dias > 0 -> res.getQuantityString(R.plurals.notif_venc_in_days, aviso.dias, nombre, aviso.dias)
+                aviso.dias == 0 -> context.getString(R.string.notif_venc_today, nombre)
+                else -> res.getQuantityString(R.plurals.notif_venc_overdue, -aviso.dias, nombre, -aviso.dias)
+            }
+            val notificacion = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_renovacion)
+                .setColor(Violet600.toArgb())
+                .setContentTitle(titulo)
+                .setContentText(fechaAviso(aviso.fecha, locale).replaceFirstChar { it.titlecase(locale) })
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_REMINDER)
+                .setContentIntent(intent)
+                .setAutoCancel(true)
+                .setOnlyAlertOnce(true)
+                .setGroup(GRUPO)
+                .build()
+            // Tag propio: el id por vencimiento no choca con los de suscripciones.
+            val ok = runCatching { manager.notify(TAG_VENCIMIENTO, idNotificacion(aviso.vencimiento.id), notificacion) }.isSuccess
             if (ok) mostrados += aviso.clave
         }
         actualizarResumen(context)

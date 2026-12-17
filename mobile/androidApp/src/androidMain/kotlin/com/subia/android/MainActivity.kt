@@ -35,6 +35,9 @@ class MainActivity : AppCompatActivity() {
     /** Suscripción a abrir porque el usuario tocó su aviso, o null. */
     private val suscripcionDesdeAviso = MutableStateFlow<Long?>(null)
 
+    /** `true` si el usuario tocó un aviso de vencimiento: se abre la pestaña Vencimientos. */
+    private val vencimientosDesdeAviso = MutableStateFlow(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Debe ir antes de super.onCreate: instala el splash (Theme.SubIA.Starting) y
         // cambia a postSplashScreenTheme (Theme.SubIA) sin flash de fondo.
@@ -87,6 +90,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 val gmailStatus by gmailReturnStatus.collectAsState()
                 val suscripcionAviso by suscripcionDesdeAviso.collectAsState()
+                val vencimientosAviso by vencimientosDesdeAviso.collectAsState()
 
                 SubIAApp(
                     navController = navController,
@@ -95,7 +99,9 @@ class MainActivity : AppCompatActivity() {
                     gmailReturnStatus = gmailStatus,
                     onGmailReturnConsumed = { gmailReturnStatus.value = null },
                     suscripcionDesdeAviso = suscripcionAviso,
-                    onSuscripcionDesdeAvisoConsumida = { suscripcionDesdeAviso.value = null }
+                    onSuscripcionDesdeAvisoConsumida = { suscripcionDesdeAviso.value = null },
+                    vencimientosDesdeAviso = vencimientosAviso,
+                    onVencimientosDesdeAvisoConsumido = { vencimientosDesdeAviso.value = false }
                 )
             }
         }
@@ -138,6 +144,8 @@ class MainActivity : AppCompatActivity() {
         // Consumido: que un getIntent() posterior no lo vuelva a ver.
         intent.removeExtra(EXTRA_SUSCRIPCION_ID)
         if (id > 0) suscripcionDesdeAviso.value = id
+        if (intent.getBooleanExtra(EXTRA_ABRIR_VENCIMIENTOS, false)) vencimientosDesdeAviso.value = true
+        intent.removeExtra(EXTRA_ABRIR_VENCIMIENTOS)
     }
 
     /** Captura el deep link subia://gmail/done?status=... y publica el resultado para la UI. */
@@ -151,5 +159,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         /** Extra del PendingIntent de los avisos con el id de la suscripción a abrir. */
         const val EXTRA_SUSCRIPCION_ID = "com.subia.android.extra.SUSCRIPCION_ID"
+
+        /** Extra de los avisos de vencimientos: abre la pestaña Vencimientos. */
+        const val EXTRA_ABRIR_VENCIMIENTOS = "com.subia.android.extra.ABRIR_VENCIMIENTOS"
     }
 }

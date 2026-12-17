@@ -19,6 +19,7 @@ import kotlinx.serialization.Serializable
 @Serializable object ResumenAnualRoute
 @Serializable object OnboardingRoute
 @Serializable object GmailScanRoute
+@Serializable object VencimientosRoute
 
 /** Ruta del grafo para el destino inicial decidido en shared ([com.subia.shared.viewmodel.destinoInicial]). */
 fun DestinoInicial.ruta(): Any = when (this) {

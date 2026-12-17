@@ -465,4 +465,91 @@
     <string name="google_error_unknown">Não foi possível iniciar sessão com o Google. Tente novamente</string>
     <string name="subscription_not_found_title">Esta assinatura já não existe</string>
     <string name="subscription_not_found_desc">Pode ter sido eliminada noutro dispositivo ou na web.</string>
+
+    <!-- Vencimientos (ITV, DNI, seguros, garantías...) -->
+    <string name="nav_due_dates">Vencimentos</string>
+    <string name="venc_empty_title">Não deixe passar nenhuma data</string>
+    <string name="venc_empty_subtitle">Inspeção, cartão de cidadão, seguros, garantias… avisamos antes de vencerem.</string>
+    <string name="venc_add_first">Adicionar o primeiro</string>
+    <string name="venc_catalog_title">O que quer lembrar?</string>
+    <string name="venc_due_today">Vence hoje</string>
+    <string name="venc_status_overdue">Vencido</string>
+    <string name="venc_status_soon">Próximo</string>
+    <string name="venc_status_ok">Em dia</string>
+    <string name="venc_mark_done">Marcar como feito</string>
+    <string name="venc_done_question">Quando o fez?</string>
+    <string name="venc_new_expiry">Nova data de validade</string>
+    <string name="venc_name_label">Nome</string>
+    <string name="venc_name_hint">Não ponha a matrícula nem o número do documento</string>
+    <string name="venc_next_itv">Data da próxima inspeção</string>
+    <string name="venc_registration_date">Ou data da matrícula</string>
+    <string name="venc_expiry_date">Data de validade</string>
+    <string name="venc_renewal_date">Data de renovação</string>
+    <string name="venc_yearly_amount">Montante anual (€)</string>
+    <string name="venc_amount">Montante (€)</string>
+    <string name="venc_amount_creates_expense">Com montante, também é adicionado como despesa anual</string>
+    <string name="venc_charge_month">Mês de cobrança</string>
+    <string name="venc_product">Produto</string>
+    <string name="venc_purchase_date">Data de compra</string>
+    <string name="venc_warranty_end">Fim da garantia</string>
+    <string name="venc_last_service">Última revisão</string>
+    <string name="venc_every">A cada</string>
+    <string name="venc_date">Data</string>
+    <string name="venc_repeat">Repetir</string>
+    <string name="venc_repeat_no">Não</string>
+    <string name="venc_repeat_monthly">Todos os meses</string>
+    <string name="venc_repeat_yearly">Todos os anos</string>
+    <string name="venc_repeat_years">A cada X anos</string>
+    <string name="venc_years_count">Número de anos</string>
+    <string name="venc_notice_days">Avisar-me (dias antes)</string>
+    <string name="venc_note">Nota (opcional)</string>
+    <string name="venc_delete_title">Eliminar «%1$s»?</string>
+    <string name="venc_delete_with_expense">Tem uma despesa anual associada. Eliminar também a despesa anual?</string>
+    <string name="venc_delete_both">Eliminar os dois</string>
+    <string name="venc_delete_only">Só o vencimento</string>
+    <string name="venc_suggest_title">Adicionar também %1$s?</string>
+    <string name="venc_suggest_later">Agora não</string>
+    <string name="venc_error_load">Erro ao carregar os vencimentos</string>
+    <string name="venc_error_save">Não foi possível guardar a alteração</string>
+    <string name="venc_tpl_ITV_COCHE">Inspeção do carro</string>
+    <string name="venc_tpl_ITV_MOTO">Inspeção da mota</string>
+    <string name="venc_tpl_DNI">Cartão de cidadão</string>
+    <string name="venc_tpl_CARNE">Carta de condução</string>
+    <string name="venc_tpl_SEGURO_COCHE">Seguro do carro</string>
+    <string name="venc_tpl_SEGURO_MOTO">Seguro da mota</string>
+    <string name="venc_tpl_SEGURO_CASA">Seguro da casa</string>
+    <string name="venc_tpl_SEGURO_VIDA">Seguro de vida</string>
+    <string name="venc_tpl_SEGURO_OTRO">Outro seguro</string>
+    <string name="venc_tpl_IBI">IMI</string>
+    <string name="venc_tpl_IMPUESTO_CIRCULACION">Imposto de circulação</string>
+    <string name="venc_tpl_GARANTIA">Garantia</string>
+    <string name="venc_tpl_REVISION_CALDERA">Revisão da caldeira</string>
+    <string name="venc_tpl_REVISION_AIRE">Revisão do ar condicionado</string>
+    <string name="venc_tpl_OTRO">Outro</string>
+    <string name="notif_venc_today">%1$s vence hoje</string>
+    <plurals name="venc_due_in_days">
+        <item quantity="one">Falta %d dia</item>
+        <item quantity="many">Faltam %d dias</item>
+        <item quantity="other">Faltam %d dias</item>
+    </plurals>
+    <plurals name="venc_overdue_days">
+        <item quantity="one">Vencido há %d dia</item>
+        <item quantity="many">Vencido há %d dias</item>
+        <item quantity="other">Vencido há %d dias</item>
+    </plurals>
+    <plurals name="venc_years">
+        <item quantity="one">%d ano</item>
+        <item quantity="many">%d anos</item>
+        <item quantity="other">%d anos</item>
+    </plurals>
+    <plurals name="notif_venc_in_days">
+        <item quantity="one">%1$s vence em %2$d dia</item>
+        <item quantity="many">%1$s vence em %2$d dias</item>
+        <item quantity="other">%1$s vence em %2$d dias</item>
+    </plurals>
+    <plurals name="notif_venc_overdue">
+        <item quantity="one">%1$s venceu há %2$d dia</item>
+        <item quantity="many">%1$s venceu há %2$d dias</item>
+        <item quantity="other">%1$s venceu há %2$d dias</item>
+    </plurals>
 </resources>

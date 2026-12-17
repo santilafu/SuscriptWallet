@@ -462,4 +462,91 @@
     <string name="google_error_unknown">Impossible de se connecter avec Google. Réessayez</string>
     <string name="subscription_not_found_title">Cet abonnement n\'existe plus</string>
     <string name="subscription_not_found_desc">Il a peut-être été supprimé depuis un autre appareil ou sur le web.</string>
+
+    <!-- Vencimientos (ITV, DNI, seguros, garantías...) -->
+    <string name="nav_due_dates">Échéances</string>
+    <string name="venc_empty_title">Ne ratez plus aucune date</string>
+    <string name="venc_empty_subtitle">Contrôle technique, carte d’identité, assurances, garanties… on vous prévient avant l’échéance.</string>
+    <string name="venc_add_first">Ajouter le premier</string>
+    <string name="venc_catalog_title">Que voulez-vous retenir ?</string>
+    <string name="venc_due_today">Échéance aujourd’hui</string>
+    <string name="venc_status_overdue">Expiré</string>
+    <string name="venc_status_soon">Bientôt</string>
+    <string name="venc_status_ok">À jour</string>
+    <string name="venc_mark_done">Marquer comme fait</string>
+    <string name="venc_done_question">Quand l’avez-vous fait ?</string>
+    <string name="venc_new_expiry">Nouvelle date d’expiration</string>
+    <string name="venc_name_label">Nom</string>
+    <string name="venc_name_hint">N’indiquez ni la plaque ni le numéro du document</string>
+    <string name="venc_next_itv">Date du prochain contrôle</string>
+    <string name="venc_registration_date">Ou date de première immatriculation</string>
+    <string name="venc_expiry_date">Date d’expiration</string>
+    <string name="venc_renewal_date">Date de renouvellement</string>
+    <string name="venc_yearly_amount">Montant annuel (€)</string>
+    <string name="venc_amount">Montant (€)</string>
+    <string name="venc_amount_creates_expense">Avec un montant, il est aussi ajouté comme dépense annuelle</string>
+    <string name="venc_charge_month">Mois de prélèvement</string>
+    <string name="venc_product">Produit</string>
+    <string name="venc_purchase_date">Date d’achat</string>
+    <string name="venc_warranty_end">Fin de garantie</string>
+    <string name="venc_last_service">Dernier entretien</string>
+    <string name="venc_every">Tous les</string>
+    <string name="venc_date">Date</string>
+    <string name="venc_repeat">Répéter</string>
+    <string name="venc_repeat_no">Non</string>
+    <string name="venc_repeat_monthly">Chaque mois</string>
+    <string name="venc_repeat_yearly">Chaque année</string>
+    <string name="venc_repeat_years">Tous les X ans</string>
+    <string name="venc_years_count">Nombre d’années</string>
+    <string name="venc_notice_days">Me prévenir (jours avant)</string>
+    <string name="venc_note">Note (facultatif)</string>
+    <string name="venc_delete_title">Supprimer « %1$s » ?</string>
+    <string name="venc_delete_with_expense">Une dépense annuelle y est liée. Supprimer aussi la dépense annuelle ?</string>
+    <string name="venc_delete_both">Supprimer les deux</string>
+    <string name="venc_delete_only">Seulement l’échéance</string>
+    <string name="venc_suggest_title">Ajouter aussi %1$s ?</string>
+    <string name="venc_suggest_later">Pas maintenant</string>
+    <string name="venc_error_load">Erreur lors du chargement des échéances</string>
+    <string name="venc_error_save">Impossible d’enregistrer la modification</string>
+    <string name="venc_tpl_ITV_COCHE">Contrôle technique (voiture)</string>
+    <string name="venc_tpl_ITV_MOTO">Contrôle technique (moto)</string>
+    <string name="venc_tpl_DNI">Carte d’identité</string>
+    <string name="venc_tpl_CARNE">Permis de conduire</string>
+    <string name="venc_tpl_SEGURO_COCHE">Assurance auto</string>
+    <string name="venc_tpl_SEGURO_MOTO">Assurance moto</string>
+    <string name="venc_tpl_SEGURO_CASA">Assurance habitation</string>
+    <string name="venc_tpl_SEGURO_VIDA">Assurance vie</string>
+    <string name="venc_tpl_SEGURO_OTRO">Autre assurance</string>
+    <string name="venc_tpl_IBI">Taxe foncière</string>
+    <string name="venc_tpl_IMPUESTO_CIRCULACION">Taxe sur les véhicules</string>
+    <string name="venc_tpl_GARANTIA">Garantie</string>
+    <string name="venc_tpl_REVISION_CALDERA">Entretien de la chaudière</string>
+    <string name="venc_tpl_REVISION_AIRE">Entretien de la climatisation</string>
+    <string name="venc_tpl_OTRO">Autre</string>
+    <string name="notif_venc_today">%1$s arrive à échéance aujourd’hui</string>
+    <plurals name="venc_due_in_days">
+        <item quantity="one">Encore %d jour</item>
+        <item quantity="many">Encore %d jours</item>
+        <item quantity="other">Encore %d jours</item>
+    </plurals>
+    <plurals name="venc_overdue_days">
+        <item quantity="one">Expiré depuis %d jour</item>
+        <item quantity="many">Expiré depuis %d jours</item>
+        <item quantity="other">Expiré depuis %d jours</item>
+    </plurals>
+    <plurals name="venc_years">
+        <item quantity="one">%d an</item>
+        <item quantity="many">%d ans</item>
+        <item quantity="other">%d ans</item>
+    </plurals>
+    <plurals name="notif_venc_in_days">
+        <item quantity="one">%1$s arrive à échéance dans %2$d jour</item>
+        <item quantity="many">%1$s arrive à échéance dans %2$d jours</item>
+        <item quantity="other">%1$s arrive à échéance dans %2$d jours</item>
+    </plurals>
+    <plurals name="notif_venc_overdue">
+        <item quantity="one">%1$s est arrivé à échéance il y a %2$d jour</item>
+        <item quantity="many">%1$s est arrivé à échéance il y a %2$d jours</item>
+        <item quantity="other">%1$s est arrivé à échéance il y a %2$d jours</item>
+    </plurals>
 </resources>

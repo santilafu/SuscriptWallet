@@ -773,7 +773,7 @@ fun SuscripcionFormScreen(
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SelectorDeFecha(fechaIso: String, onElegida: (String) -> Unit, onCerrar: () -> Unit) {
+internal fun SelectorDeFecha(fechaIso: String, onElegida: (String) -> Unit, onCerrar: () -> Unit) {
     // El backend rechaza (400) fechas fuera de 2000-2100: el selector no deja elegirlas. Una fecha
     // guardada fuera del rango abre en hoy (el DatePicker exige que la inicial esté dentro).
     val inicial = fechaIso.takeIf { runCatching { LocalDate.parse(it).year in ANIOS_PERMITIDOS }.getOrDefault(false) }
