@@ -90,7 +90,10 @@ fun avisosPendientes(
 fun purgarAvisosAntiguos(yaAvisados: Set<String>, hoy: LocalDate): Set<String> =
     yaAvisados.filterTo(mutableSetOf()) { clave ->
         val fecha = runCatching { LocalDate.parse(clave.substringAfterLast('@')) }.getOrNull()
-        fecha != null && fecha >= hoy
+        // Los de vencimientos se recuperan hasta 7 días después (avisosVencimientos): purgarlos
+        // antes haría que el aviso "del día" se repitiera cada día de esa semana.
+        val margen = if (clave.startsWith("VENC_")) DIAS_RECUPERACION_AVISO else 0
+        fecha != null && fecha.plus(margen, DateTimeUnit.DAY) >= hoy
     }
 
 /**

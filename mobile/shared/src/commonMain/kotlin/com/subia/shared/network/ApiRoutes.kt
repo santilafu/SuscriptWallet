@@ -17,6 +17,11 @@ object ApiRoutes {
     const val SUBSCRIPTIONS = "$BASE/subscriptions"
     fun subscription(id: Long) = "$SUBSCRIPTIONS/$id"
 
+    // Vencimientos (ITV, DNI, seguros...)
+    const val VENCIMIENTOS = "$BASE/vencimientos"
+    fun vencimiento(id: Long) = "$VENCIMIENTOS/$id"
+    fun vencimientoHecho(id: Long) = "$VENCIMIENTOS/$id/hecho"
+
     // Categorías
     const val CATEGORIES = "$BASE/categories"
     fun category(id: Long) = "$CATEGORIES/$id"

@@ -99,6 +99,15 @@ class PeriodicidadTest {
     }
 
     @Test
+    fun cientoVeinte_enLosCincoIntervalos() {
+        val esperado = mapOf(1 to (120.0 to 1440.0), 2 to (60.0 to 720.0), 3 to (40.0 to 480.0), 6 to (20.0 to 240.0), 12 to (10.0 to 120.0))
+        esperado.forEach { (intervalo, cifras) ->
+            assertEquals(cifras.first, Periodicidad.aCifraVisible(Periodicidad.equivalenteMensual(120.0, intervalo)), "mensual cada $intervalo")
+            assertEquals(cifras.second, Periodicidad.aCifraVisible(Periodicidad.totalAnual(120.0, intervalo)), "anual cada $intervalo")
+        }
+    }
+
+    @Test
     fun intervaloNoPermitido_falla() {
         assertFailsWith<IllegalArgumentException> { Periodicidad.equivalenteMensual(10.0, 5) }
         assertFailsWith<IllegalArgumentException> { Periodicidad.totalAnual(10.0, 0) }

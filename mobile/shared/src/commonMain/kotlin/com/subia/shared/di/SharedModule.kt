@@ -9,6 +9,7 @@ import com.subia.shared.repository.DashboardRepository
 import com.subia.shared.repository.GmailScanRepository
 import com.subia.shared.repository.GmailScanRepositoryImpl
 import com.subia.shared.repository.SubscriptionRepository
+import com.subia.shared.repository.VencimientoRepository
 import com.subia.shared.viewmodel.AuthViewModel
 import com.subia.shared.viewmodel.CatalogoViewModel
 import com.subia.shared.viewmodel.CategoriasViewModel
@@ -16,6 +17,7 @@ import com.subia.shared.viewmodel.DashboardViewModel
 import com.subia.shared.viewmodel.GmailScanViewModel
 import com.subia.shared.viewmodel.SuscripcionFormViewModel
 import com.subia.shared.viewmodel.SuscripcionesViewModel
+import com.subia.shared.viewmodel.VencimientosViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -37,6 +39,7 @@ fun sharedModule(apiBaseUrl: String, isDebug: Boolean = false) = module {
     single { SubscriptionRepository(get()) }
     single { CategoryRepository(get()) }
     single { CatalogRepository(get()) }
+    single { VencimientoRepository(get()) }
     single<GmailScanRepository> { GmailScanRepositoryImpl(get()) }
 
     // ViewModels
@@ -50,4 +53,5 @@ fun sharedModule(apiBaseUrl: String, isDebug: Boolean = false) = module {
     }
     viewModel { CatalogoViewModel(get(), get()) }
     viewModel { GmailScanViewModel(get()) }
+    viewModel { VencimientosViewModel(get(), get(), get(), get()) }
 }

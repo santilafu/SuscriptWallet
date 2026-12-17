@@ -86,7 +86,8 @@ class CacheRepository(private val settings: Settings) {
             "subscriptions",
             "dashboard_subscriptions",
             "dashboard_summary",
-            "categories"
+            "categories",
+            "vencimientos"
         )
     }
 }
