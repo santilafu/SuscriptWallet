@@ -440,7 +440,8 @@ private fun FormularioVencimientoDialog(
         Surface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize()) {
                 TopAppBar(
-                    title = { Text(nombrePorDefecto, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    // Al editar, el nombre guardado: el servidor solo guarda el tipo y varias plantillas lo comparten.
+                    title = { Text(original?.nombre ?: nombrePorDefecto, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     navigationIcon = {
                         IconButton(onClick = onCerrar) { Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cancel)) }
                     },
