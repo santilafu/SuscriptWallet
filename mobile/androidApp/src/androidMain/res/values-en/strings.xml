@@ -4,6 +4,9 @@
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
+    <string name="saludo_manana">Good morning</string>
+    <string name="saludo_tarde">Good afternoon</string>
+    <string name="saludo_noche">Good evening</string>
     <string name="nav_subscriptions">Subscriptions</string>
     <string name="nav_catalog">Catalog</string>
     <string name="settings">Settings</string>

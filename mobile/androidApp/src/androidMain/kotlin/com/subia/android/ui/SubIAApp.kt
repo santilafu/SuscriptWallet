@@ -10,7 +10,14 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.CreditCard
@@ -213,20 +220,28 @@ fun SubIAApp(
                     windowInsets = TopAppBarDefaults.windowInsets.conRecorteLateral(),
                     title = {
                         // La TopAppBar dice dónde estás; la marca solo vive en Login y en la
-                        // tarjeta compartible del resumen anual.
-                        Text(
-                            text = stringResource(seccionActual.labelRes),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        // tarjeta compartible del resumen anual. En Inicio, fecha y saludo.
+                        if (seccionActual.route is DashboardRoute) {
+                            CabeceraInicio()
+                        } else {
+                            Text(
+                                text = stringResource(seccionActual.labelRes),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.surface
                     ),
                     actions = {
-                        IconButton(onClick = {
-                            navController.navigate(SettingsRoute) { launchSingleTop = true }
-                        }) {
+                        IconButton(
+                            onClick = { navController.navigate(SettingsRoute) { launchSingleTop = true } },
+                            modifier = Modifier
+                                .padding(end = 8.dp)
+                                .size(44.dp)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+                        ) {
                             Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings))
                         }
                     }
@@ -419,5 +434,32 @@ fun SubIAApp(
                 )
             }
         }
+    }
+}
+
+/** Título de Inicio: la fecha de hoy pequeña y un saludo según la hora (la app no guarda el nombre). */
+@Composable
+private fun CabeceraInicio() {
+    val locale = LocalConfiguration.current.locales[0]
+    val (fecha, saludoRes) = remember(locale) {
+        val ahora = java.time.LocalDateTime.now()
+        val patron = android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM")
+        val texto = ahora.format(java.time.format.DateTimeFormatter.ofPattern(patron, locale))
+            .replaceFirstChar { it.titlecase(locale) }
+        val saludo = when (ahora.hour) {
+            in 6..13 -> R.string.saludo_manana
+            in 14..20 -> R.string.saludo_tarde
+            else -> R.string.saludo_noche
+        }
+        texto to saludo
+    }
+    Column {
+        Text(fecha, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(saludoRes),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
