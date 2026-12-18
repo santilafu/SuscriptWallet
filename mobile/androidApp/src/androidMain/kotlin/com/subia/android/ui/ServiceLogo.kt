@@ -1,5 +1,31 @@
 package com.subia.android.ui
 
+import com.subia.shared.model.Category
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.DirectionsCar
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.HourglassTop
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Cloud
+import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -29,7 +55,7 @@ import com.subia.android.ui.theme.Violet600
  *  1. iconUrl del catálogo (si existe)
  *  2. icon.horse (gratuito, fiable)
  *  3. Google Favicons (sz=128, muy amplia cobertura)
- *  4. Inicial del nombre sobre fondo de color
+ *  4. Icono de la categoría (o la inicial) en su color, sobre un fondo suave del mismo color
  */
 @Composable
 fun ServiceLogo(
@@ -39,13 +65,15 @@ fun ServiceLogo(
     domain: String? = null,
     iconUrl: String? = null,
     /** Pasar `null` cuando ya hay un Text con el nombre al lado (TalkBack no lo repite). */
-    contentDescription: String? = null
+    contentDescription: String? = null,
+    /** Da color e icono al logo de reserva cuando el servicio no tiene logo real. */
+    categoria: Category? = null
 ) {
     val resolvedDomain = domain?.takeIf { it.isNotBlank() } ?: getLogoDomain(nombre)
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(size * 0.3f)
 
     if (resolvedDomain.isEmpty() && iconUrl.isNullOrBlank()) {
-        LogoFallback(nombre, size, shape, modifier)
+        LogoFallback(nombre, size, shape, modifier, categoria)
         return
     }
 
@@ -61,7 +89,7 @@ fun ServiceLogo(
     var intentoActual by remember(resolvedDomain) { mutableIntStateOf(0) }
 
     if (intentoActual >= urls.size) {
-        LogoFallback(nombre, size, shape, modifier)
+        LogoFallback(nombre, size, shape, modifier, categoria)
         return
     }
 
@@ -84,8 +112,8 @@ fun ServiceLogo(
             .size(size)
             .clip(shape)
             .background(Color.White),
-        loading = { LogoFallback(nombre, size, shape, modifier) },
-        error = { LogoFallback(nombre, size, shape, modifier) }
+        loading = { LogoFallback(nombre, size, shape, modifier, categoria) },
+        error = { LogoFallback(nombre, size, shape, modifier, categoria) }
     )
 }
 
@@ -93,24 +121,62 @@ fun ServiceLogo(
 private fun LogoFallback(
     nombre: String,
     size: Dp,
-    shape: RoundedCornerShape,
-    modifier: Modifier = Modifier
+    shape: Shape,
+    modifier: Modifier = Modifier,
+    categoria: Category? = null
 ) {
-    val letra = nombre.firstOrNull()?.uppercaseChar() ?: '?'
-    val color = colorForLetter(letra)
+    val color = categoria?.color?.let(::colorHex) ?: colorForLetter(nombre.firstOrNull()?.uppercaseChar() ?: '?')
+    val icono = categoria?.let { iconoCategoria(it.nombre) }
     Box(
         modifier = modifier
             .size(size)
             .clip(shape)
-            .background(color),
+            .background(color.copy(alpha = 0.14f)),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = letra.toString(),
-            color = Color.White,
-            fontWeight = FontWeight.Bold,
-            fontSize = (size.value * 0.4f).sp
-        )
+        if (icono != null) {
+            Icon(icono, contentDescription = null, tint = color, modifier = Modifier.size(size * 0.5f))
+        } else {
+            Text(
+                text = (nombre.firstOrNull()?.uppercaseChar() ?: '?').toString(),
+                color = color,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = (size.value * 0.42f).sp
+            )
+        }
+    }
+}
+
+/** "#eab308" → Color; null si el servidor manda algo que no es un hex de 6 cifras. */
+private fun colorHex(hex: String): Color? =
+    hex.removePrefix("#").takeIf { it.length == 6 }?.toLongOrNull(16)?.let { Color(0xFF000000 or it) }
+
+/** Icono por el nombre de la categoría (las de serie están en español; las propias caen a la inicial). */
+private fun iconoCategoria(nombre: String): ImageVector? {
+    val n = nombre.lowercase()
+    return when {
+        "stream" in n -> Icons.Rounded.Movie
+        "músic" in n || "music" in n -> Icons.Rounded.MusicNote
+        n == "ia" || "inteligencia" in n -> Icons.Rounded.AutoAwesome
+        "software" in n -> Icons.Rounded.Widgets
+        "cloud" in n || "nube" in n -> Icons.Rounded.Cloud
+        "gaming" in n || "juego" in n -> Icons.Rounded.SportsEsports
+        "seguridad" in n -> Icons.Rounded.Lock
+        "noticia" in n || "lectura" in n -> Icons.AutoMirrored.Rounded.MenuBook
+        "salud" in n || "deporte" in n -> Icons.Rounded.FitnessCenter
+        "desarrollo" in n -> Icons.Rounded.Code
+        "prueba" in n -> Icons.Rounded.HourglassTop
+        "finanz" in n -> Icons.Rounded.Savings
+        "educa" in n -> Icons.Rounded.School
+        "creativ" in n || "foto" in n -> Icons.Rounded.PhotoCamera
+        "citas" in n || "social" in n -> Icons.Rounded.Favorite
+        "hogar" in n || "suministro" in n -> Icons.Rounded.Home
+        "seguro" in n -> Icons.Rounded.Shield
+        "telecom" in n -> Icons.Rounded.Wifi
+        "transporte" in n -> Icons.Rounded.DirectionsCar
+        "belleza" in n -> Icons.Rounded.Spa
+        "préstamo" in n || "prestamo" in n -> Icons.Rounded.AccountBalance
+        else -> null
     }
 }
 

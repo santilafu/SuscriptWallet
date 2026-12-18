@@ -1,5 +1,14 @@
 package com.subia.android.ui
 
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.outlined.GridView
+import androidx.compose.material.icons.rounded.CreditCard
+import androidx.compose.material.icons.outlined.CreditCard
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.outlined.Home
 import com.subia.android.ui.components.tamConTope
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -19,10 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -93,7 +98,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.koin.compose.viewmodel.koinViewModel
 
-private data class NavItem(val route: Any, val icon: ImageVector, val labelRes: Int)
+private data class NavItem(val route: Any, val icon: ImageVector, val iconSel: ImageVector, val labelRes: Int)
 
 /** Tope de crecimiento de las etiquetas de la barra inferior con la fuente grande del sistema. */
 private const val ESCALA_MAXIMA_ETIQUETA_NAV = 1.3f
@@ -106,10 +111,10 @@ private const val KEY_GMAIL_ADDED = "gmail_added"
  * (es una lista de gestión, no un destino de uso diario) y Ajustes se abre desde la TopAppBar.
  */
 private val bottomNavItems = listOf(
-    NavItem(DashboardRoute, Icons.Default.Home, R.string.nav_home),
-    NavItem(SuscripcionesRoute, Icons.Default.CreditCard, R.string.nav_subscriptions),
-    NavItem(CatalogoRoute, Icons.Default.Apps, R.string.nav_catalog),
-    NavItem(VencimientosRoute, Icons.Default.Event, R.string.nav_due_dates)
+    NavItem(DashboardRoute, Icons.Outlined.Home, Icons.Rounded.Home, R.string.nav_home),
+    NavItem(SuscripcionesRoute, Icons.Outlined.CreditCard, Icons.Rounded.CreditCard, R.string.nav_subscriptions),
+    NavItem(CatalogoRoute, Icons.Outlined.GridView, Icons.Rounded.GridView, R.string.nav_catalog),
+    NavItem(VencimientosRoute, Icons.Outlined.CalendarMonth, Icons.Rounded.CalendarMonth, R.string.nav_due_dates)
 )
 
 /** Composable raíz: gestiona NavHost, barra superior con el título de la sección y barra inferior. */
@@ -250,48 +255,53 @@ fun SubIAApp(
         },
         bottomBar = {
             if (seccionActual != null) {
-                NavigationBar(
-                    windowInsets = NavigationBarDefaults.windowInsets.conRecorteLateral(),
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 3.dp
-                ) {
-                    bottomNavItems.forEach { item ->
-                        val label = stringResource(item.labelRes)
-                        val selected = currentDestination?.hasRoute(item.route::class) == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(item.route) {
-                                    launchSingleTop = true
-                                    restoreState = true
-                                    popUpTo(DashboardRoute) { saveState = true }
-                                }
-                            },
-                            icon = { Icon(item.icon, contentDescription = label) },
-                            // Una sola línea, como piden las guías de M3: con fuente 1,5× "Suscripciones"
-                            // se partía en dos. La etiqueta crece con la fuente hasta 1,3× y, si aun así
-                            // no cabe (pantallas estrechas), se recorta con "…"; el icono conserva el
-                            // nombre completo para TalkBack.
-                            label = {
-                                Text(
-                                    text = label,
-                                    fontSize = tamConTope(
-                                        MaterialTheme.typography.labelMedium.fontSize.value,
-                                        ESCALA_MAXIMA_ETIQUETA_NAV
-                                    ),
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis
+                // Una línea fina arriba separa la barra del contenido, sin elevación tonal.
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    NavigationBar(
+                        windowInsets = NavigationBarDefaults.windowInsets.conRecorteLateral(),
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        bottomNavItems.forEach { item ->
+                            val label = stringResource(item.labelRes)
+                            val selected = currentDestination?.hasRoute(item.route::class) == true
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(item.route) {
+                                        launchSingleTop = true
+                                        restoreState = true
+                                        popUpTo(DashboardRoute) { saveState = true }
+                                    }
+                                },
+                                icon = { Icon(if (selected) item.iconSel else item.icon, contentDescription = label) },
+                                // Una sola línea, como piden las guías de M3: con fuente 1,5× "Suscripciones"
+                                // se partía en dos. La etiqueta crece con la fuente hasta 1,3× y, si aun así
+                                // no cabe (pantallas estrechas), se recorta con "…"; el icono conserva el
+                                // nombre completo para TalkBack.
+                                label = {
+                                    Text(
+                                        text = label,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = tamConTope(
+                                            MaterialTheme.typography.labelMedium.fontSize.value,
+                                            ESCALA_MAXIMA_ETIQUETA_NAV
+                                        ),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                        )
+                        }
                     }
                 }
             }

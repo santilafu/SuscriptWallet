@@ -1,10 +1,10 @@
 package com.subia.android.ui.screens
 
+import androidx.compose.foundation.shape.CircleShape
 import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Button
@@ -338,10 +337,8 @@ private fun ListaSuscripciones(
         .entries
         .sortedBy { entry -> when (entry.key) { "EUR" -> "0"; "USD" -> "1"; else -> "2${entry.key}" } }
     val resumenActivas = pluralStringResource(R.plurals.subs_active_count, activas.size, activas.size)
-    val resumenLista = if (totalesMensuales.isEmpty()) resumenActivas else {
-        val totalTexto = totalesMensuales.joinToString(" + ") { formatearImporte(it.value, it.key) }
-        resumenActivas + " · " + stringResource(R.string.subs_monthly_total, totalTexto)
-    }
+    val totalTexto = totalesMensuales.joinToString(" + ") { formatearImporte(it.value, it.key) }
+    val categoriaPorId = remember(categorias) { categorias.associateBy { it.id } }
 
     // En horizontal la lista es ancha y baja: el "+" flotante caía encima del importe de la
     // primera fila (no solo de la última, que ya cubre el hueco inferior). Se le reserva su propia
@@ -355,14 +352,22 @@ private fun ListaSuscripciones(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Text(
-                text = resumenLista,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, top = 12.dp)
-            )
+            // La cifra que importa en grande y el número de activas debajo, en vez de una sola línea gris.
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+                if (totalTexto.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.subs_monthly_total, totalTexto),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = resumenActivas,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         stickyHeader {
@@ -378,7 +383,10 @@ private fun ListaSuscripciones(
                             selected = categoriaSeleccionada == null,
                             onClick = { onFiltrar(null) },
                             label = { Text(stringResource(R.string.all_filter)) },
+                            border = null,
+                            shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
                                 selectedContainerColor = Violet600,
                                 selectedLabelColor = Color.White
                             )
@@ -392,7 +400,10 @@ private fun ListaSuscripciones(
                                 else onFiltrar(cat.id)
                             },
                             label = { Text(cat.nombre) },
+                            border = null,
+                            shape = CircleShape,
                             colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
                                 selectedContainerColor = Violet600,
                                 selectedLabelColor = Color.White
                             )
@@ -418,7 +429,7 @@ private fun ListaSuscripciones(
         } else {
             items(ordenadas, key = { it.id }) { sub ->
                 val fila: @Composable () -> Unit = {
-                    SuscripcionCard(sub, hoy, onNavigateToDetalle)
+                    SuscripcionCard(sub, hoy, onNavigateToDetalle, categoria = sub.categoriaId?.let(categoriaPorId::get))
                 }
                 if (onEliminar == null) {
                     Box(margenFilas.animateItem()) { fila() }
@@ -460,7 +471,7 @@ private fun FilaDeslizable(
         if (pasadoUmbral) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     }
     val escalaIcono by animateFloatAsState(if (pasadoUmbral) 1.15f else 0.9f, label = "papelera")
-    val forma = RoundedCornerShape(14.dp)
+    val forma = RoundedCornerShape(18.dp)
 
     SwipeToDismissBox(
         state = estado,
@@ -516,7 +527,8 @@ private fun SuscripcionCard(
     sub: Subscription,
     hoy: LocalDate,
     onNavigateToDetalle: (Long) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    categoria: Category? = null
 ) {
     // Días restantes de prueba, si procede. Una fecha nula o mal formada (p. ej. creada desde
     // la web) no debe tirar la lista.
@@ -555,15 +567,14 @@ private fun SuscripcionCard(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(14.dp))
             .clickable { onNavigateToDetalle(sub.id) }
             .alpha(if (terminado) ALFA_TERMINADO else 1f)
             .padding(horizontal = 14.dp, vertical = if (fuenteGrande) 10.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ServiceLogo(nombre = sub.nombre, size = if (fuenteGrande) 40.dp else 44.dp, contentDescription = null)
+        ServiceLogo(nombre = sub.nombre, size = if (fuenteGrande) 40.dp else 46.dp, contentDescription = null, categoria = categoria)
         Spacer(Modifier.width(if (fuenteGrande) 12.dp else 14.dp))
         Column(Modifier.weight(1f)) {
             // Dos líneas: con fuente grande la cifra de la derecha deja poco ancho y el nombre
@@ -603,11 +614,5 @@ private fun SuscripcionCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-        Icon(
-            Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 4.dp)
-        )
     }
 }
